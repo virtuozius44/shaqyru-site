@@ -51,6 +51,7 @@
     'Сақталуда...': 'Сохраняем...', 'Сақталды.': 'Сохранено.', 'Шақыру деректері сақталды.': 'Данные приглашения сохранены.', 'Келеді': 'Придёт', 'Жұбайымен келеді': 'Придёт с супругом/супругой', 'Келе алмайды': 'Не сможет прийти', 'Жауаптар әлі жоқ.': 'Ответов пока нет.', 'Әзірге шақыру жоқ.': 'Пока приглашений нет.',
     'Ресторан': 'Ресторан', 'Мейрамхана': 'Ресторан', 'Мекенжай': 'Адрес', 'Той иелері': 'Организаторы',
     'Электрондық пошта': 'Электронная почта', 'Құпиясөз': 'Пароль', 'Әкімшілік панель — SHAQYRU': 'Панель администратора — SHAQYRU',
+    'Құпиясөз орнатпадыңыз ба? Орнату': 'Пароль ещё не задавали? Установить', 'Құпиясөз орнату': 'Установить пароль', 'Жабық әкімшілік панельге кіру үшін жаңа құпиясөз енгізіңіз.': 'Введите новый пароль для входа в закрытую админку.', 'Жаңа құпиясөз': 'Новый пароль', 'Құпиясөзді қайталаңыз': 'Повторите пароль', 'Құпиясөзді сақтау': 'Сохранить пароль',
     'Жеке сілтеме': 'Персональная ссылка', 'дайын болды!': 'готова!', 'АЛҒАШҚЫ ҮЛГІ': 'ПРИМЕР ШАБЛОНА', 'ЖАҢА': 'НОВИНКА',
     'Той': 'Свадьба', 'Бағдарламасы': 'программа', 'Тек тілек қалдырды': 'Оставил(а) только пожелание'
   };
@@ -61,7 +62,7 @@
   const header = document.querySelector('.site-header, .invite-top, .admin-header');
   if (header) header.insertBefore(button, header.querySelector('.nav-links, .header-cta, .menu-toggle, .back-link, .sound-toggle') || null);
 
-  function apply(next) {
+  function apply(next, reloadForKazakh = false) {
     const selected = next || localStorage.getItem('shaqyru-language') || 'kk';
     localStorage.setItem('shaqyru-language', selected);
     document.documentElement.lang = selected;
@@ -77,10 +78,10 @@
       const scheduleTitle = document.querySelector('.schedule h2');
       if (scheduleTitle) scheduleTitle.innerHTML = 'Программа <em>свадьбы</em>';
       document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach((field) => { const value = field.getAttribute('placeholder'); if (translations[value]) field.setAttribute('placeholder', translations[value]); });
-    } else location.reload();
+    } else if (reloadForKazakh) location.reload();
     document.dispatchEvent(new CustomEvent('shaqyru:language', { detail: { language: selected } }));
   }
-  button.addEventListener('click', () => apply((localStorage.getItem('shaqyru-language') || 'kk') === 'kk' ? 'ru' : 'kk'));
+  button.addEventListener('click', () => apply((localStorage.getItem('shaqyru-language') || 'kk') === 'kk' ? 'ru' : 'kk', true));
   apply(language);
   window.shqyruLanguage = () => localStorage.getItem('shaqyru-language') || 'kk';
 })();
