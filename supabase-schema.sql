@@ -1,0 +1,73 @@
+-- Run in Supabase SQL Editor. Then create an Auth user for the site owner and
+-- add that user's UUID to admin_members using the final INSERT below.
+create extension if not exists pgcrypto;
+
+create table if not exists public.admin_members (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+create or replace function public.is_shaqyru_admin()
+returns boolean
+language sql stable security definer
+set search_path = ''
+as $$ select exists (select 1 from public.admin_members where user_id = (select auth.uid())) $$;
+revoke all on function public.is_shaqyru_admin() from public;
+grant execute on function public.is_shaqyru_admin() to authenticated;
+
+create table if not exists public.events (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique check (slug ~ '^[a-z0-9-]{3,80}$'),
+  first_name text not null check (char_length(first_name) between 1 and 40),
+  second_name text not null check (char_length(second_name) between 1 and 40),
+  event_date date not null,
+  event_time time not null,
+  venue text not null check (char_length(venue) between 1 and 100),
+  address text not null check (char_length(address) between 1 and 160),
+  hosts text not null default '',
+  template text not null default 'rose',
+  expires_at timestamptz not null,
+  published boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.rsvps (
+  id uuid primary key default gen_random_uuid(),
+  event_id uuid not null references public.events(id) on delete cascade,
+  guest_name text not null check (char_length(guest_name) between 1 and 80),
+  attendance text not null check (attendance in ('yes', 'with_partner', 'no', 'pending')),
+  wish text not null default '' check (char_length(wish) <= 500),
+  created_at timestamptz not null default now()
+);
+create index if not exists rsvps_event_created_idx on public.rsvps (event_id, created_at desc);
+
+alter table public.admin_members enable row level security;
+alter table public.events enable row level security;
+alter table public.rsvps enable row level security;
+
+drop policy if exists "admins can view own membership" on public.admin_members;
+create policy "admins can view own membership" on public.admin_members
+  for select to authenticated using (user_id = (select auth.uid()));
+
+drop policy if exists "admins manage events" on public.events;
+create policy "admins manage events" on public.events
+  for all to authenticated using ((select public.is_shaqyru_admin()))
+  with check ((select public.is_shaqyru_admin()));
+drop policy if exists "guests can view live published events" on public.events;
+create policy "guests can view live published events" on public.events
+  for select to anon, authenticated using (published and expires_at > now());
+
+drop policy if exists "admins manage rsvps" on public.rsvps;
+create policy "admins manage rsvps" on public.rsvps
+  for all to authenticated using ((select public.is_shaqyru_admin()))
+  with check ((select public.is_shaqyru_admin()));
+drop policy if exists "guests can submit to a live event" on public.rsvps;
+create policy "guests can submit to a live event" on public.rsvps
+  for insert to anon, authenticated with check (
+    exists (select 1 from public.events e
+      where e.id = event_id and e.published and e.expires_at > now())
+  );
+
+-- After creating your owner account in Authentication > Users, replace the
+-- UUID below with that user's ID. Do not allow public sign-ups for admin access.
+-- insert into public.admin_members (user_id) values ('OWNER_AUTH_USER_UUID');
