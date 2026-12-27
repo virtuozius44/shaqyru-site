@@ -51,7 +51,7 @@
 
     <section class="paper-section rsvp-section" id="rsvp">
       <p class="eyebrow">ЖАУАБЫҢЫЗДЫ КҮТЕМІЗ</p><h2>Тойға қатысуыңызды<br><em>растаңыз.</em></h2>
-      <form id="rsvp-form" class="form-card"><label>Есіміңіз<input name="guest" required maxlength="80" placeholder="Аты-жөніңіз"></label><fieldset><legend>Қатысу нұсқасын таңдаңыз</legend><label class="choice"><input type="radio" name="attendance" value="Қатысамын" required><span>Қатысамын</span></label><label class="choice"><input type="radio" name="attendance" value="Жұбайыммен бірге қатысамын"><span>Жұбайыммен бірге қатысамын</span></label><label class="choice"><input type="radio" name="attendance" value="Қатыса алмаймын"><span>Қатыса алмаймын</span></label></fieldset><button class="button button-dark" type="submit">Жауапты сақтау <span>→</span></button><p class="form-status" id="rsvp-status" role="status"></p></form>
+      <form id="rsvp-form" class="form-card"><label>Есіміңіз<input name="guest" required maxlength="80" placeholder="Аты-жөніңіз"></label><fieldset><legend>Қатысу нұсқасын таңдаңыз</legend><label class="choice"><input type="radio" name="attendance" value="yes" required><span>Қатысамын</span></label><label class="choice"><input type="radio" name="attendance" value="with_partner"><span>Жұбайыммен бірге қатысамын</span></label><label class="choice"><input type="radio" name="attendance" value="no"><span>Қатыса алмаймын</span></label></fieldset><label>Ізгі тілегіңіз<textarea name="wish" maxlength="500" rows="3" placeholder="Жас жұбайларға тілегіңіз..."></textarea></label><button class="button button-dark" type="submit">Жауапты сақтау <span>→</span></button><p class="form-status" id="rsvp-status" role="status"></p></form>
     </section>
 
     <section class="paper-section wishes-section" id="wishes">
@@ -63,6 +63,8 @@
   <footer><a href="index.html" class="wordmark">SHAQYRU</a><span>© 2026</span></footer>
 
   <dialog id="wish-dialog" class="dialog"><form id="wish-form" method="dialog"><button class="dialog-close" type="button" aria-label="Жабу" data-close>×</button><p class="eyebrow">ЖЫЛЫ СӨЗ ҚАЛДЫРЫҢЫЗ</p><h2>Тілек <em>жолдау</em></h2><label>Есіміңіз<input name="name" required maxlength="80" placeholder="Аты-жөніңіз"></label><label>Ізгі тілегіңіз<textarea name="message" required maxlength="500" rows="4" placeholder="Жас жұбайларға тілегіңіз..."></textarea></label><button class="button button-dark" type="submit">Тілекті сақтау <span>→</span></button><p class="form-status" id="wish-status" role="status"></p></form></dialog>
-  <script src="invite.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="supabase-config.js"></script><script src="invite.js"></script>
+  <script src="language.js"></script>
 </body>
 </html>

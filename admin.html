@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f7f4ed">
+  <meta name="robots" content="noindex,nofollow"><meta name="description" content="SHAQYRU әкімшілік панелі">
+  <title>Әкімшілік панель — SHAQYRU</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="invitation.css"><link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-body">
+  <header class="admin-header"><a class="wordmark" href="index.html">SHAQYRU <span>/ ADMIN</span></a><div><span id="admin-email"></span><button id="logout-button" class="plain-button" type="button" hidden>Шығу</button></div></header>
+  <main class="admin-main">
+    <section id="setup-notice" class="admin-panel" hidden><p class="eyebrow">БІР РЕТТІК БАПТАУ</p><h1>Дерекқорды <em>қосыңыз.</em></h1><p>Supabase жобасын қосу үшін <code>supabase-config.js</code> файлына жоба URL-ы мен publishable key енгізіп, <code>supabase-schema.sql</code> схемасын іске қосыңыз.</p></section>
+    <section id="login-panel" class="admin-panel" hidden><p class="eyebrow">SHAQYRU ӘКІМШІЛІК БӨЛІМІ</p><h1>Кіру</h1><p>Бұл бөлім тек шақырылған әкімшіге арналған.</p><form id="login-form" class="admin-form"><label>Электрондық пошта<input name="email" type="email" autocomplete="username" required></label><label>Құпиясөз<input name="password" type="password" autocomplete="current-password" required></label><button class="button button-dark" type="submit">Кіру <span>→</span></button><p id="login-status" class="form-status" role="status"></p></form></section>
+    <section id="denied-panel" class="admin-panel" hidden><p class="eyebrow">ҚОЛЖЕТІМ ЖОҚ</p><h1>Бұл бет <em>жабық.</em></h1><p>Бұл аккаунт әкімші ретінде рұқсат алмаған.</p><button id="denied-logout" class="button button-outline" type="button">Басқа аккаунтпен кіру</button></section>
+    <section id="dashboard" hidden>
+      <div class="admin-title"><div><p class="eyebrow">ШАҚЫРУЛАРДЫ БАСҚАРУ</p><h1>Әкімшілік <em>панель.</em></h1></div><button id="new-event-button" class="button button-dark" type="button">Жаңа шақыру <span>＋</span></button></div>
+      <div id="admin-notice" class="admin-notice" role="status" hidden></div>
+      <div class="admin-layout">
+        <section class="admin-card"><div class="card-heading"><div><p class="eyebrow">БАРЛЫҚ ШАҚЫРУ</p><h2>Мерекелер</h2></div><button id="refresh-events" class="plain-button" type="button">Жаңарту ↻</button></div><div id="events-list" class="events-list"></div></section>
+        <section class="admin-card event-editor-card"><div class="card-heading"><div><p class="eyebrow" id="editor-eyebrow">ЖАҢА ЖАЗБА</p><h2 id="editor-title">Шақыру деректері</h2></div></div>
+          <form id="event-form" class="admin-form">
+            <input type="hidden" name="id"><label>Сілтеме атауы<input name="slug" required pattern="[a-z0-9-]{3,80}" maxlength="80" placeholder="aliya-dias"></label>
+            <div class="form-columns"><label>Бірінші есім<input name="first_name" required maxlength="40"></label><label>Екінші есім<input name="second_name" required maxlength="40"></label></div>
+            <div class="form-columns"><label>Күні<input name="event_date" type="date" required></label><label>Уақыты<input name="event_time" type="time" required></label></div>
+            <label>Мейрамхана<input name="venue" required maxlength="100"></label><label>Мекенжай<input name="address" required maxlength="160"></label><label>Той иелері<input name="hosts" maxlength="100"></label>
+            <div class="form-columns"><label>Үлгі<select name="template"><option value="rose">Нәзік гүл</option><option value="sage">Жасыл бақ</option><option value="blue">Кешкі сән</option></select></label><label>Сілтеме мерзімі<input name="expires_at" type="date" required></label></div>
+            <label class="checkbox-label"><input name="published" type="checkbox"> Жарияланған, қонақтарға ашық</label>
+            <div class="editor-actions"><button class="button button-dark" type="submit">Сақтау <span>→</span></button><button id="cancel-edit" class="button button-outline" type="button">Тазарту</button></div>
+            <p id="event-status" class="form-status" role="status"></p>
+          </form>
+        </section>
+      </div>
+      <section class="admin-card responses-card"><div class="card-heading"><div><p class="eyebrow">ҚОНАҚТАРДЫҢ ЖАУАПТАРЫ</p><h2 id="rsvp-heading">Шақыруды таңдаңыз</h2></div><button id="export-rsvps" class="button button-outline" type="button" disabled>CSV жүктеу ↓</button></div><div id="rsvp-stats" class="rsvp-stats"></div><div class="table-wrap"><table><thead><tr><th>Аты</th><th>Мәртебесі</th><th>Тілегі</th><th>Жіберілді</th></tr></thead><tbody id="rsvp-rows"><tr><td colspan="4" class="empty-cell">Алдымен шақыруды таңдаңыз.</td></tr></tbody></table></div></section>
+    </section>
+  </main>
+  <footer class="admin-footer"><a class="wordmark" href="index.html">SHAQYRU</a><span>Әкімшілік бөлім</span></footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="supabase-config.js"></script><script src="admin.js"></script><script src="language.js"></script>
+</body>
+</html>
