@@ -57,31 +57,41 @@
   };
 
   const language = localStorage.getItem('shaqyru-language') || 'kk';
+  const originalTitle = document.title;
+  const originalText = new WeakMap();
+  const originalPlaceholders = new WeakMap();
   const button = document.createElement('button');
   button.type = 'button'; button.className = 'language-toggle'; button.setAttribute('aria-label', 'Тілді ауыстыру / Сменить язык');
   const header = document.querySelector('.site-header, .invite-top, .admin-header');
   if (header) header.insertBefore(button, header.querySelector('.nav-links, .header-cta, .menu-toggle, .back-link, .sound-toggle') || null);
 
-  function apply(next, reloadForKazakh = false) {
+  function apply(next) {
     const selected = next || localStorage.getItem('shaqyru-language') || 'kk';
     localStorage.setItem('shaqyru-language', selected);
     document.documentElement.lang = selected;
+    document.title = selected === 'ru' ? (translations[originalTitle] || originalTitle.replace('Шақыруды баптау', 'Настройка приглашения').replace('Тойға шақыру', 'Приглашение на свадьбу').replace('Қуанышты күніңізге шақыру', 'Приглашение на ваш счастливый день')) : originalTitle;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const node of nodes) {
+      if (!originalText.has(node)) originalText.set(node, node.nodeValue);
+      const source = originalText.get(node);
+      const key = source.trim();
+      node.nodeValue = selected === 'ru' && translations[key] ? source.replace(key, translations[key]) : source;
+    }
+    document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach((field) => {
+      if (!originalPlaceholders.has(field)) originalPlaceholders.set(field, field.getAttribute('placeholder'));
+      const source = originalPlaceholders.get(field);
+      field.setAttribute('placeholder', selected === 'ru' && translations[source] ? translations[source] : source);
+    });
+    const scheduleTitle = document.querySelector('.schedule h2');
+    if (scheduleTitle) {
+      if (!scheduleTitle.dataset.originalLanguageMarkup) scheduleTitle.dataset.originalLanguageMarkup = scheduleTitle.innerHTML;
+      scheduleTitle.innerHTML = selected === 'ru' ? 'Программа <em>свадьбы</em>' : scheduleTitle.dataset.originalLanguageMarkup;
+    }
     button.textContent = selected === 'kk' ? 'ҚАЗ / РУС' : 'РУС / ҚАЗ';
-    document.title = selected === 'ru' ? (translations[document.title] || document.title.replace('Шақыруды баптау', 'Настройка приглашения').replace('Тойға шақыру', 'Приглашение на свадьбу').replace('Қуанышты күніңізге шақыру', 'Приглашение на ваш счастливый день')) : document.title;
-    if (selected === 'ru') {
-      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
-      for (const node of nodes) {
-        const key = node.nodeValue.trim();
-        if (translations[key]) node.nodeValue = node.nodeValue.replace(key, translations[key]);
-      }
-      const scheduleTitle = document.querySelector('.schedule h2');
-      if (scheduleTitle) scheduleTitle.innerHTML = 'Программа <em>свадьбы</em>';
-      document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach((field) => { const value = field.getAttribute('placeholder'); if (translations[value]) field.setAttribute('placeholder', translations[value]); });
-    } else if (reloadForKazakh) location.reload();
     document.dispatchEvent(new CustomEvent('shaqyru:language', { detail: { language: selected } }));
   }
-  button.addEventListener('click', () => apply((localStorage.getItem('shaqyru-language') || 'kk') === 'kk' ? 'ru' : 'kk', true));
+  button.addEventListener('click', () => apply((localStorage.getItem('shaqyru-language') || 'kk') === 'kk' ? 'ru' : 'kk'));
   apply(language);
   window.shqyruLanguage = () => localStorage.getItem('shaqyru-language') || 'kk';
 })();
