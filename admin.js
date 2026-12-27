@@ -1,11 +1,11 @@
 (() => {
   const $ = (id) => document.getElementById(id);
-  const setup = $('setup-notice'), loginPanel = $('login-panel'), denied = $('denied-panel'), dashboard = $('dashboard');
+  const setup = $('setup-notice'), loginPanel = $('login-panel'), passwordPanel = $('password-reset-panel'), denied = $('denied-panel'), dashboard = $('dashboard');
   const config = window.SHAQYRU_SUPABASE || {};
   let client, events = [], selectedEvent = null, rsvps = [];
   const t = (kk, ru) => (localStorage.getItem('shaqyru-language') || 'kk') === 'ru' ? ru : kk;
   const showNotice = (message, error = false) => { const el = $('admin-notice'); el.textContent = message; el.hidden = false; el.classList.toggle('error', error); };
-  const hidePanels = () => { setup.hidden = true; loginPanel.hidden = true; denied.hidden = true; dashboard.hidden = true; };
+  const hidePanels = () => { setup.hidden = true; loginPanel.hidden = true; passwordPanel.hidden = true; denied.hidden = true; dashboard.hidden = true; };
   const escapeCsv = (value) => `"${String(value ?? '').replaceAll('"', '""')}"`;
 
   if (!config.url || !config.publishableKey || !window.supabase?.createClient) { hidePanels(); setup.hidden = false; return; }
@@ -22,6 +22,7 @@
   }
 
   async function start() {
+    if (new URLSearchParams(location.search).get('recovery') === '1' || new URLSearchParams(location.hash.slice(1)).get('type') === 'recovery') { hidePanels(); passwordPanel.hidden = false; return; }
     const { data: { session } } = await client.auth.getSession();
     if (session?.user) await openDashboard(session.user);
     else { hidePanels(); loginPanel.hidden = false; }
@@ -111,6 +112,26 @@
     if (error) { $('login-status').textContent = t('Кіру сәтсіз. Деректерді тексеріңіз.', 'Не удалось войти. Проверьте данные.'); return; }
     await openDashboard(result.user);
   });
+  $('reset-password-button').addEventListener('click', async () => {
+    const email = $('login-form').elements.email.value.trim();
+    if (!email) { $('login-status').textContent = t('Алдымен электрондық поштаңызды енгізіңіз.', 'Сначала введите электронную почту.'); $('login-form').elements.email.focus(); return; }
+    $('login-status').textContent = t('Сілтеме жіберілуде...', 'Отправляем ссылку...');
+    const redirectTo = new URL('admin.html', location.href).href;
+    const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo });
+    $('login-status').textContent = error ? t('Хатты жіберу мүмкін болмады. Поштаны тексеріңіз.', 'Не удалось отправить письмо. Проверьте адрес.') : t('Пароль орнату сілтемесі поштаңызға жіберілді.', 'Ссылка для установки пароля отправлена на почту.');
+  });
+  $('password-reset-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget, password = form.elements.password.value;
+    const status = $('password-reset-status');
+    if (password !== form.elements['password-confirm'].value) { status.textContent = t('Құпиясөздер сәйкес емес.', 'Пароли не совпадают.'); return; }
+    status.textContent = t('Сақталуда...', 'Сохраняем...');
+    const { data, error } = await client.auth.updateUser({ password });
+    if (error) { status.textContent = error.message; return; }
+    history.replaceState(null, '', new URL('admin.html', location.href).href);
+    form.reset();
+    await openDashboard(data.user);
+  });
   $('event-form').addEventListener('submit', async (event) => {
     event.preventDefault(); const form = event.currentTarget, data = new FormData(form), id = data.get('id');
     const payload = { slug: data.get('slug').trim().toLowerCase(), first_name: data.get('first_name').trim(), second_name: data.get('second_name').trim(), event_date: data.get('event_date'), event_time: data.get('event_time'), venue: data.get('venue').trim(), address: data.get('address').trim(), hosts: data.get('hosts').trim(), template: data.get('template'), expires_at: new Date(`${data.get('expires_at')}T23:59:59`).toISOString(), published: form.elements.published.checked };
@@ -131,6 +152,9 @@
   const logout = async () => { await client.auth.signOut(); location.reload(); };
   $('logout-button').addEventListener('click', logout); $('denied-logout').addEventListener('click', logout);
   document.addEventListener('shaqyru:language', () => { if (selectedEvent) loadRsvps(selectedEvent); else refreshEvents(); });
-  client.auth.onAuthStateChange((_event, session) => { if (!session) { $('logout-button').hidden = true; } });
+  client.auth.onAuthStateChange((event, session) => {
+    if (event === 'PASSWORD_RECOVERY') { hidePanels(); passwordPanel.hidden = false; }
+    if (!session) { $('logout-button').hidden = true; }
+  });
   start();
 })();
