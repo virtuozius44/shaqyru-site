@@ -68,6 +68,24 @@ create policy "guests can submit to a live event" on public.rsvps
       where e.id = event_id and e.published and e.expires_at > now())
   );
 
+-- Guests can read only names, attendance choices and wishes for a live public invitation.
+create or replace function public.get_public_guestbook(p_event_slug text)
+returns table (guest_name text, attendance text, wish text, created_at timestamptz)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select r.guest_name, r.attendance, r.wish, r.created_at
+  from public.rsvps r
+  join public.events e on e.id = r.event_id
+  where e.slug = p_event_slug and e.published and e.expires_at > now()
+    and (r.attendance <> 'pending' or r.wish <> '')
+  order by r.created_at desc
+$$;
+revoke all on function public.get_public_guestbook(text) from public;
+grant execute on function public.get_public_guestbook(text) to anon, authenticated;
+
 -- After creating your owner account in Authentication > Users, replace the
 -- UUID below with that user's ID. Do not allow public sign-ups for admin access.
 -- insert into public.admin_members (user_id) values ('OWNER_AUTH_USER_UUID');

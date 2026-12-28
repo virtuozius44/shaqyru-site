@@ -41,7 +41,7 @@ GitHub репозиторийінде Pages көзі ретінде GitHub Actio
 ## Құрылымы
 
 - `index.html`, `styles.css`, `script.js` — SHAQYRU қызметінің басты беті.
-- `create.html`, `creator.css`, `create.js` — мәліметтерді енгізу және шақыру сілтемесін жасау беті.
+- `create.html`, `creator.css` — жабық әкімші панеліне өтетін бет. Жаңа шақырулар админкадан жасалады.
 - `invite.html`, `invitation.css`, `invite.js` — той шақыруының бейімделетін демо-беті.
 - `admin.html`, `admin.css`, `admin.js` — жабық шақыру және RSVP басқару беті.
 - `supabase-schema.sql`, `supabase-config.js` — дерекқор схемасы және жария конфигурация.

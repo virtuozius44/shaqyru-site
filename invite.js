@@ -8,7 +8,7 @@ let safeDate = new Date(`${get('date', '2027-04-18')}T00:00:00`);
 if (Number.isNaN(safeDate.getTime())) safeDate = new Date('2027-04-18T00:00:00');
 let eventTime = get('time', '18:00'), venue = get('venue', 'SAMIR 2 мейрамханасы');
 let address = get('address', 'Алматы қаласы, Ақжар ықшам ауданы'), hosts = get('hosts', 'Нұрбике & отбасы');
-let activeEventId = null, remoteEventMissing = false;
+let activeEventId = null, remoteEventMissing = false, cloudClient = null;
 const calendarNode = document.getElementById('calendar');
 const rsvpForm = document.getElementById('rsvp-form');
 
@@ -70,11 +70,43 @@ function renderWishes() {
 }
 renderWishes();
 
+function renderGuestbook(rows = []) {
+  const guestList = document.getElementById('guest-list'); guestList.replaceChildren();
+  const attending = rows.filter((row) => row.attendance === 'yes' || row.attendance === 'with_partner');
+  const notAttending = rows.filter((row) => row.attendance === 'no');
+  const groups = [
+    [currentLanguage() === 'ru' ? 'Придут' : 'Келеді', attending],
+    [currentLanguage() === 'ru' ? 'Не смогут прийти' : 'Келе алмайды', notAttending]
+  ];
+  groups.forEach(([label, guests]) => {
+    const group = document.createElement('section'); group.className = 'guest-group';
+    const heading = document.createElement('h3'); heading.textContent = `${label} · ${guests.length}`; group.append(heading);
+    if (!guests.length) { const empty = document.createElement('p'); empty.className = 'guest-empty'; empty.textContent = currentLanguage() === 'ru' ? 'Пока нет ответов' : 'Әзірге жауап жоқ'; group.append(empty); }
+    guests.forEach((guest) => {
+      const item = document.createElement('p'); item.className = 'guest-item';
+      item.append(document.createTextNode(guest.guest_name));
+      if (guest.attendance === 'with_partner') { const detail = document.createElement('small'); detail.textContent = currentLanguage() === 'ru' ? 'с супругом/супругой' : 'жұбайымен бірге'; item.append(detail); }
+      group.append(item);
+    });
+    guestList.append(group);
+  });
+  const wishes = rows.filter((row) => row.wish?.trim()).map((row) => ({ name: row.guest_name, message: row.wish }));
+  const list = document.getElementById('wishes-list'); list.replaceChildren();
+  wishes.forEach((wish) => { const quote = document.createElement('blockquote'); quote.append(document.createTextNode(wish.message)); const cite = document.createElement('cite'); cite.textContent = wish.name; quote.append(cite); list.append(quote); });
+  if (!wishes.length) { const empty = document.createElement('p'); empty.className = 'guest-empty'; empty.textContent = currentLanguage() === 'ru' ? 'Пожеланий пока нет.' : 'Әзірге тілек жоқ.'; list.append(empty); }
+}
+
+async function refreshGuestbook() {
+  if (!cloudClient || !params.get('event')) return;
+  const { data, error } = await cloudClient.rpc('get_public_guestbook', { p_event_slug: params.get('event') });
+  if (!error) renderGuestbook(data || []);
+}
+
 async function loadCloudEvent() {
   const slug = params.get('event'), config = window.SHAQYRU_SUPABASE;
   if (!slug || !config?.url || !config?.publishableKey || !window.supabase?.createClient) return;
-  const db = window.supabase.createClient(config.url, config.publishableKey);
-  const { data, error } = await db.from('events').select('id,slug,first_name,second_name,event_date,event_time,venue,address,hosts,template').eq('slug', slug).maybeSingle();
+  cloudClient = window.supabase.createClient(config.url, config.publishableKey);
+  const { data, error } = await cloudClient.from('events').select('id,slug,first_name,second_name,event_date,event_time,venue,address,hosts,template').eq('slug', slug).maybeSingle();
   if (error || !data) {
     remoteEventMissing = true; rsvpForm.querySelectorAll('input,textarea,button').forEach((element) => { element.disabled = true; });
     setText('rsvp-status', currentLanguage() === 'ru' ? 'Ссылка приглашения недействительна или её срок истёк.' : 'Шақыру сілтемесі жарамсыз немесе мерзімі аяқталған.'); return;
@@ -83,19 +115,19 @@ async function loadCloudEvent() {
   eventTime = String(data.event_time).slice(0, 5); venue = data.venue; address = data.address; hosts = data.hosts || '';
   document.body.dataset.template = data.template || 'rose'; refreshEventDetails(); tick();
   document.querySelector('.wishes-section').classList.add('cloud-invitation');
+  await refreshGuestbook();
 }
 loadCloudEvent();
 
-document.addEventListener('shaqyru:language', () => { refreshEventDetails(); });
+document.addEventListener('shaqyru:language', () => { refreshEventDetails(); refreshGuestbook(); });
 rsvpForm.addEventListener('submit', async (event) => {
   event.preventDefault(); const form = event.currentTarget, data = new FormData(form);
   if (remoteEventMissing) return;
   const attendance = data.get('attendance'), wish = String(data.get('wish') || '').trim();
   if (activeEventId) {
-    const config = window.SHAQYRU_SUPABASE, db = window.supabase.createClient(config.url, config.publishableKey);
-    const { error } = await db.from('rsvps').insert({ event_id: activeEventId, guest_name: String(data.get('guest')).trim(), attendance, wish });
+    const { error } = await cloudClient.from('rsvps').insert({ event_id: activeEventId, guest_name: String(data.get('guest')).trim(), attendance, wish });
     if (error) { setText('rsvp-status', currentLanguage() === 'ru' ? 'Не удалось сохранить ответ. Попробуйте ещё раз.' : 'Жауап сақталмады. Қайта көріңіз.'); return; }
-    setText('rsvp-status', currentLanguage() === 'ru' ? 'Спасибо! Ваш ответ сохранён.' : 'Рақмет! Жауабыңыз сақталды.'); form.reset(); return;
+    setText('rsvp-status', currentLanguage() === 'ru' ? 'Спасибо! Ваш ответ сохранён.' : 'Рақмет! Жауабыңыз сақталды.'); form.reset(); await refreshGuestbook(); return;
   }
   saved.rsvp = { guest: data.get('guest'), attendance, wish }; localStorage.setItem(storageKey, JSON.stringify(saved));
   setText('rsvp-status', currentLanguage() === 'ru' ? 'Спасибо! Ответ сохранён на этом устройстве.' : 'Рақмет! Жауабыңыз осы құрылғыда сақталды.'); form.reset();
@@ -108,10 +140,9 @@ dialog.addEventListener('click', (event) => { if (event.target === dialog) dialo
 document.getElementById('wish-form').addEventListener('submit', async (event) => {
   event.preventDefault(); const data = new FormData(event.currentTarget);
   if (activeEventId) {
-    const config = window.SHAQYRU_SUPABASE, db = window.supabase.createClient(config.url, config.publishableKey);
-    const { error } = await db.from('rsvps').insert({ event_id: activeEventId, guest_name: String(data.get('name')).trim(), attendance: 'pending', wish: String(data.get('message')).trim() });
+    const { error } = await cloudClient.from('rsvps').insert({ event_id: activeEventId, guest_name: String(data.get('name')).trim(), attendance: 'pending', wish: String(data.get('message')).trim() });
     if (error) { setText('wish-status', currentLanguage() === 'ru' ? 'Не удалось сохранить пожелание. Попробуйте ещё раз.' : 'Тілекті сақтау мүмкін болмады. Қайта көріңіз.'); return; }
-    setText('wish-status', currentLanguage() === 'ru' ? 'Спасибо! Пожелание отправлено.' : 'Рақмет! Тілегіңіз жіберілді.'); event.currentTarget.reset(); setTimeout(() => dialog.close(), 700); return;
+    setText('wish-status', currentLanguage() === 'ru' ? 'Спасибо! Пожелание отправлено.' : 'Рақмет! Тілегіңіз жіберілді.'); event.currentTarget.reset(); await refreshGuestbook(); setTimeout(() => dialog.close(), 700); return;
   }
   saved.wishes = [...(saved.wishes || []), { name: data.get('name'), message: data.get('message') }]; localStorage.setItem(storageKey, JSON.stringify(saved));
   renderWishes(); setText('wish-status', currentLanguage() === 'ru' ? 'Пожелание сохранено!' : 'Тілегіңіз сақталды!'); event.currentTarget.reset(); setTimeout(() => dialog.close(), 700);
