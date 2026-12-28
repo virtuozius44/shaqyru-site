@@ -31,7 +31,10 @@ function renderCalendar() {
 function refreshEventDetails() {
   setText('partner-one', first); setText('partner-two', second);
   setText('cover-date', new Intl.DateTimeFormat(locale(), { day: '2-digit', month: '2-digit', year: 'numeric' }).format(safeDate).split('.').map((part) => part.trim()).join(' · '));
-  setText('date-title', new Intl.DateTimeFormat(locale(), { month: 'long', day: 'numeric', year: 'numeric' }).format(safeDate));
+  const kazakhMonths = ['қаңтар', 'ақпан', 'наурыз', 'сәуір', 'мамыр', 'маусым', 'шілде', 'тамыз', 'қыркүйек', 'қазан', 'қараша', 'желтоқсан'];
+  const russianDate = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).format(safeDate);
+  const kazakhDate = `${safeDate.getDate()} ${kazakhMonths[safeDate.getMonth()]} ${safeDate.getFullYear()}`;
+  setText('date-title', currentLanguage() === 'ru' ? russianDate : kazakhDate);
   setText('event-time', eventTime); setText('venue-name', venue); setText('venue-address', address); setText('closing-names', hosts);
   document.getElementById('map-link').href = `https://2gis.kz/almaty/search/${encodeURIComponent(address || `${venue} Алматы`)}`;
   document.title = `${first} & ${second} — ${currentLanguage() === 'ru' ? 'приглашение на свадьбу' : 'тойға шақыру'}`;
