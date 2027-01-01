@@ -1,7 +1,7 @@
 const params = new URLSearchParams(location.search);
 const get = (key, fallback) => (params.get(key) || fallback).trim();
 const setText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
-const currentLanguage = () => localStorage.getItem('shaqyru-language') || 'kk';
+const currentLanguage = () => sessionStorage.getItem('shaqyru-language') || 'kk';
 const locale = () => currentLanguage() === 'ru' ? 'ru-RU' : 'kk-KZ';
 let first = get('first', 'Абзал'), second = get('second', 'Аружан');
 let safeDate = new Date(`${get('date', '2027-04-18')}T00:00:00`);

@@ -64,7 +64,7 @@
     'Той': 'Свадьба', 'Бағдарламасы': 'программа', 'Тек тілек қалдырды': 'Оставил(а) только пожелание'
   };
 
-  const language = localStorage.getItem('shaqyru-language') || 'kk';
+  const language = sessionStorage.getItem('shaqyru-language') || 'kk';
   const originalTitle = document.title;
   const originalText = new WeakMap();
   const originalPlaceholders = new WeakMap();
@@ -74,8 +74,8 @@
   if (header) header.insertBefore(button, header.querySelector('.nav-links, .header-cta, .menu-toggle, .back-link, .sound-toggle') || null);
 
   function apply(next) {
-    const selected = next || localStorage.getItem('shaqyru-language') || 'kk';
-    localStorage.setItem('shaqyru-language', selected);
+    const selected = next || sessionStorage.getItem('shaqyru-language') || 'kk';
+    sessionStorage.setItem('shaqyru-language', selected);
     document.documentElement.lang = selected;
     document.title = selected === 'ru' ? (translations[originalTitle] || originalTitle.replace('Шақыруды баптау', 'Настройка приглашения').replace('Тойға шақыру', 'Приглашение на свадьбу').replace('Қуанышты күніңізге шақыру', 'Приглашение на ваш счастливый день')) : originalTitle;
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -99,7 +99,7 @@
     button.textContent = selected === 'kk' ? 'ҚАЗ / РУС' : 'РУС / ҚАЗ';
     document.dispatchEvent(new CustomEvent('shaqyru:language', { detail: { language: selected } }));
   }
-  button.addEventListener('click', () => apply((localStorage.getItem('shaqyru-language') || 'kk') === 'kk' ? 'ru' : 'kk'));
+  button.addEventListener('click', () => apply((sessionStorage.getItem('shaqyru-language') || 'kk') === 'kk' ? 'ru' : 'kk'));
   apply(language);
-  window.shqyruLanguage = () => localStorage.getItem('shaqyru-language') || 'kk';
+  window.shqyruLanguage = () => sessionStorage.getItem('shaqyru-language') || 'kk';
 })();

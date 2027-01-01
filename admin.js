@@ -6,7 +6,7 @@
   let eventsRequest = 0, rsvpRequest = 0, savingEvent = false, mediaRequest = 0, mediaUrls = [];
   const mediaSlots = { cover: ['Бастапқы экран', 'Начальный экран'], background: ['Фон', 'Фон'], gallery: ['Галерея', 'Галерея'], decor: ['Декор', 'Декор'], music: ['Фондық музыка', 'Фоновая музыка'] };
   const mediaLabel = (slot) => t(...(mediaSlots[slot] || [slot, slot]));
-  const t = (kk, ru) => (localStorage.getItem('shaqyru-language') || 'kk') === 'ru' ? ru : kk;
+  const t = (kk, ru) => (sessionStorage.getItem('shaqyru-language') || 'kk') === 'ru' ? ru : kk;
   const showNotice = (message, error = false) => { const el = $('admin-notice'); el.textContent = message; el.hidden = false; el.classList.toggle('error', error); };
   const hidePanels = () => { setup.hidden = true; loginPanel.hidden = true; passwordPanel.hidden = true; denied.hidden = true; dashboard.hidden = true; };
   const escapeCsv = (value) => `"${String(value ?? '').replaceAll('"', '""')}"`;
@@ -118,7 +118,7 @@
     const statuses = { yes: t('Келеді', 'Придёт'), with_partner: t('Жұбайымен келеді', 'Придёт с супругом/супругой'), no: t('Келе алмайды', 'Не сможет прийти'), pending: t('Тек тілек қалдырды', 'Оставил(а) только пожелание') };
     rsvps.forEach((guest) => {
       const row = document.createElement('tr');
-      [guest.guest_name, statuses[guest.attendance] || guest.attendance, guest.wish || '—', new Date(guest.created_at).toLocaleString((localStorage.getItem('shaqyru-language') || 'kk') === 'ru' ? 'ru-RU' : 'kk-KZ')].forEach((value) => { const cell = document.createElement('td'); cell.textContent = value; row.append(cell); });
+      [guest.guest_name, statuses[guest.attendance] || guest.attendance, guest.wish || '—', new Date(guest.created_at).toLocaleString((sessionStorage.getItem('shaqyru-language') || 'kk') === 'ru' ? 'ru-RU' : 'kk-KZ')].forEach((value) => { const cell = document.createElement('td'); cell.textContent = value; row.append(cell); });
       body.append(row);
     });
   }
