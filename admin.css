@@ -20,5 +20,10 @@
 .wish-remove:hover{background:#f1e2dc}
 @media(max-width:650px){.media-form{grid-template-columns:1fr}.media-item{flex-wrap:wrap}}
 
-.events-list{max-height:min(70vh,720px);overflow-y:auto;overscroll-behavior-y:contain;scrollbar-gutter:stable;padding-right:4px;align-content:start}
-.events-list .event-item.selected{outline:none;box-shadow:inset 0 0 0 1px var(--orange)}
+.events-list{max-height:min(80vh,840px);overflow-y:auto;overscroll-behavior-y:contain;scrollbar-gutter:stable;padding:4px 8px 4px 4px;gap:8px;align-content:start}
+.events-list .event-item{min-width:0;min-height:0;padding:8px 10px;border:1px solid transparent;gap:6px}
+.events-list .event-item.selected{outline:none;box-shadow:none;border-color:var(--orange)}
+.events-list .event-pick small{margin-top:2px}
+.events-list .publish-switch{margin-top:4px}
+.events-list .event-actions{flex-wrap:wrap}
+.events-list .event-actions button{padding:4px 5px}
