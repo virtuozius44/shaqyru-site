@@ -102,7 +102,11 @@
   async function loadRsvps(event) {
     const requestId = ++rsvpRequest;
     if (selectedEvent?.id !== event.id) loadMedia(event);
-    selectedEvent = event; $('events-list').replaceChildren(); events.forEach(renderEvent); $('rsvp-heading').textContent = `${event.first_name} & ${event.second_name}`;
+    const list = $('events-list');
+    const scrollTop = list.scrollTop;
+    selectedEvent = event; list.replaceChildren(); events.forEach(renderEvent);
+    list.scrollTop = scrollTop;
+    $('rsvp-heading').textContent = `${event.first_name} & ${event.second_name}`;
     const { data, error } = await client.from('rsvps').select('id,guest_name,attendance,wish,created_at').eq('event_id', event.id).order('created_at', { ascending: false });
     if (requestId !== rsvpRequest || selectedEvent?.id !== event.id) return;
     if (error) { showNotice(error.message, true); return; }
