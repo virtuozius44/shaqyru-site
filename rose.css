@@ -1,0 +1,40 @@
+/* Delicate flower — cream, sand, terracotta and brown. */
+body[data-template="rose"] {
+  --paper: #efe5d3;
+  --cream: #d1beaf;
+  --orange: #7d3722;
+  --ink: #442318;
+  --muted: #725448;
+  --line: #d1beaf;
+}
+body[data-template="rose"] .invite-top { background: var(--paper); border-color: var(--line); }
+body[data-template="rose"] .cover {
+  background: radial-gradient(ellipse at 50% 40%, #f8efdf 0%, var(--paper) 52%, var(--cream) 100%);
+}
+body[data-template="rose"] .cover:before,
+body[data-template="rose"] .cover:after { border-color: #7d372244; }
+body[data-template="rose"] .cover-flower { color: #7d372288; }
+body[data-template="rose"] .eyebrow { color: #725448; }
+body[data-template="rose"] .rsvp-section { background: var(--cream); }
+body[data-template="rose"] .closing { background: var(--ink); color: var(--paper); }
+body[data-template="rose"] .closing h2 em,
+body[data-template="rose"] .closing .eyebrow { color: var(--cream); }
+body[data-template="rose"].has-event-background .intro,
+body[data-template="rose"].has-event-background .schedule,
+body[data-template="rose"].has-event-background .event-gallery {
+  background-image: linear-gradient(#efe5d3e8, #efe5d3e8), var(--event-background);
+}
+body[data-template="rose"] .envelope-intro:has(.flower-envelope) { --envelope-background: #442318; }
+body[data-template="rose"] .flower-envelope img { filter: hue-rotate(18deg) saturate(.8); }
+body[data-template="rose"] .envelope-open span { background: #442318ed; border-color: #d1beaf; color: #efe5d3; }
+body[data-template="rose"] #sound-toggle,
+body[data-template="rose"] #sound-toggle[aria-pressed="true"] {
+  background: transparent;
+  color: #fff;
+  border-color: #fff;
+  box-shadow: none;
+  mix-blend-mode: difference;
+}
+.preview-rose { background: #d1beaf; }
+.preview-rose .mini-invite { background: #efe5d3; color: #442318; border-color: #7d3722; outline-color: #7d3722; }
+.preview-rose .mini-invite small, .preview-rose .mini-invite i { color: #7d3722; }
