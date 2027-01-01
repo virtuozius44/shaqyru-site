@@ -67,3 +67,24 @@
 @media (prefers-reduced-motion: reduce) {
   .envelope-intro * { animation: none !important; }
 }
+
+.flower-envelope { isolation: isolate; }
+.envelope-intro:has(.flower-envelope) { --envelope-background: #351523; }
+.flower-bottom, .flower-top, .flower-top > img {
+  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+}
+.flower-bottom, .flower-top > img { object-fit: fill; }
+.flower-top { will-change: transform; }
+.flower-bottom { will-change: transform; }
+.flower-pendant {
+  position: absolute; left: 42.96%; top: 48.1%; width: 15.19%; height: 15.84%;
+  overflow: hidden; pointer-events: none;
+}
+.flower-pendant img {
+  position: absolute; width: 429.27%; height: 411.7%; max-width: none;
+  left: -167.68%; top: -186.93%;
+}
+.is-opening .flower-top { animation: flower-up 1.55s ease-in-out forwards; }
+.is-opening .flower-bottom { animation: flower-down 1.55s ease-in-out forwards; }
+@keyframes flower-up { to { transform: translateY(-110%); } }
+@keyframes flower-down { to { transform: translateY(110%); } }

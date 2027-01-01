@@ -243,7 +243,7 @@
     for (const key of ['slug', 'first_name', 'second_name', 'event_date', 'event_time', 'venue', 'address', 'hosts', 'template']) form.elements[key].value = event?.[key] || '';
     form.elements.expires_at.value = event?.expires_at?.slice(0, 10) || new Date(Date.now() + 180 * 86400000).toISOString().slice(0, 10);
     form.elements.published.checked = Boolean(event?.published);
-    form.elements.envelope_intro.checked = Boolean(event?.envelope_intro);
+    form.elements.envelope_intro.checked = event ? Boolean(event.envelope_intro) : true;
     $('editor-eyebrow').textContent = event ? t('ШАҚЫРУДЫ ӨҢДЕУ', 'РЕДАКТИРОВАТЬ ПРИГЛАШЕНИЕ') : t('ЖАҢА ЖАЗБА', 'НОВОЕ ПРИГЛАШЕНИЕ');
     $('event-status').textContent = '';
     if (!event) form.elements.event_date.value = '';

@@ -1,5 +1,5 @@
 const params = new URLSearchParams(location.search);
-if (!params.has('event') && params.get('template') === 'blue') document.body.dataset.template = 'blue';
+if (!params.has('event') && ['rose', 'sage', 'blue'].includes(params.get('template'))) document.body.dataset.template = params.get('template');
 const get = (key, fallback) => (params.get(key) || fallback).trim();
 const setText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
 const currentLanguage = () => sessionStorage.getItem('shaqyru-language') || 'kk';

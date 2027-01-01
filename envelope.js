@@ -7,7 +7,13 @@ function setupEnvelope() {
   dialog.setAttribute('aria-label', 'SHAQYRU');
   const stage = document.createElement('div');
   stage.className = 'envelope-stage';
-  stage.innerHTML = '<div class="envelope-leaf envelope-left" aria-hidden="true"></div><div class="envelope-leaf envelope-right" aria-hidden="true"></div><img class="envelope-seal" src="envelope-seal.png" alt="" aria-hidden="true">';
+  const flower = document.body.dataset.template === 'rose' && !document.documentElement.classList.contains('custom-envelope');
+  if (flower) {
+    stage.classList.add('flower-envelope');
+    stage.innerHTML = '<img class="flower-bottom" src="flower-envelope-bottom.webp" alt="" aria-hidden="true"><div class="flower-top" aria-hidden="true"><img src="flower-envelope-top.webp" alt=""><div class="flower-pendant"><img src="flower-envelope-pendant.webp" alt=""></div></div>';
+  } else {
+    stage.innerHTML = '<div class="envelope-leaf envelope-left" aria-hidden="true"></div><div class="envelope-leaf envelope-right" aria-hidden="true"></div><img class="envelope-seal" src="envelope-seal.png" alt="" aria-hidden="true">';
+  }
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'envelope-open';
