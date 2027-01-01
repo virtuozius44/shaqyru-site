@@ -40,7 +40,18 @@ body[data-template="blue"].has-event-background .event-gallery {
 }
 body[data-template="blue"] .envelope-intro { --envelope-background: #351523; }
 body[data-template="blue"] .envelope-open span { background: #542338ed; border-color: #bb8fa5; color: #f8e9d9; }
-body[data-template="blue"] #sound-toggle { border-color: #bb8fa5; }
+body[data-template="blue"] #sound-toggle,
+body[data-template="blue"] #sound-toggle[aria-pressed="true"] {
+  background: transparent;
+  color: #fff;
+  border-color: #fff;
+  box-shadow: none;
+  mix-blend-mode: difference;
+}
+body[data-template="blue"] #sound-toggle:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
 body[data-template="blue"] .invite-top .language-toggle,
 body[data-template="blue"] .invite-top .language-toggle:hover,
 body[data-template="blue"] .invite-top .language-toggle:active,
