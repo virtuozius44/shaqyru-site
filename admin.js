@@ -103,7 +103,7 @@
     const requestId = ++rsvpRequest;
     if (selectedEvent?.id !== event.id) loadMedia(event);
     selectedEvent = event; $('events-list').replaceChildren(); events.forEach(renderEvent); $('rsvp-heading').textContent = `${event.first_name} & ${event.second_name}`;
-    const { data, error } = await client.from('rsvps').select('guest_name,attendance,wish,created_at').eq('event_id', event.id).order('created_at', { ascending: false });
+    const { data, error } = await client.from('rsvps').select('id,guest_name,attendance,wish,created_at').eq('event_id', event.id).order('created_at', { ascending: false });
     if (requestId !== rsvpRequest || selectedEvent?.id !== event.id) return;
     if (error) { showNotice(error.message, true); return; }
     rsvps = data || []; $('export-rsvps').disabled = false;
@@ -114,13 +114,39 @@
       const chip = document.createElement('span'); chip.className = 'stat-chip'; const b = document.createElement('b'); b.textContent = count; chip.append(b, document.createTextNode(label)); $('rsvp-stats').append(chip);
     });
     const body = $('rsvp-rows'); body.replaceChildren();
-    if (!rsvps.length) { const row = document.createElement('tr'); const cell = document.createElement('td'); cell.colSpan = 4; cell.className = 'empty-cell'; cell.textContent = t('Жауаптар әлі жоқ.', 'Ответов пока нет.'); row.append(cell); body.append(row); return; }
+    if (!rsvps.length) { const row = document.createElement('tr'); const cell = document.createElement('td'); cell.colSpan = 5; cell.className = 'empty-cell'; cell.textContent = t('Жауаптар әлі жоқ.', 'Ответов пока нет.'); row.append(cell); body.append(row); return; }
     const statuses = { yes: t('Келеді', 'Придёт'), with_partner: t('Жұбайымен келеді', 'Придёт с супругом/супругой'), no: t('Келе алмайды', 'Не сможет прийти'), pending: t('Тек тілек қалдырды', 'Оставил(а) только пожелание') };
     rsvps.forEach((guest) => {
       const row = document.createElement('tr');
       [guest.guest_name, statuses[guest.attendance] || guest.attendance, guest.wish || '—', new Date(guest.created_at).toLocaleString((sessionStorage.getItem('shaqyru-language') || 'kk') === 'ru' ? 'ru-RU' : 'kk-KZ')].forEach((value) => { const cell = document.createElement('td'); cell.textContent = value; row.append(cell); });
+      const action = document.createElement('td');
+      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'plain-button wish-remove';
+      remove.textContent = t('Жауапты жою', 'Удалить');
+      remove.setAttribute('aria-label', t('Қонақтың жауабын жою', 'Удалить запись гостя'));
+      remove.addEventListener('click', () => removeRsvp(event, guest, remove));
+      action.append(remove);
+      row.append(action);
       body.append(row);
     });
+  }
+
+  async function removeRsvp(event, guest, button) {
+    const message = t(
+      `«${guest.guest_name}» жауабы мен тілегін біржола жоясыз ба?`,
+      `Удалить всю запись «${guest.guest_name}», включая статус и пожелание? Восстановить её будет нельзя.`
+    );
+    if (!confirm(message)) return;
+    button.disabled = true;
+    try {
+      const { data, error } = await client.from('rsvps').delete().eq('id', guest.id).eq('event_id', event.id).select('id');
+      if (error) throw error;
+      if (!data?.length) throw new Error(t('Жазба табылмады.', 'Запись не найдена.'));
+      showNotice(t('Жауап жойылды.', 'Запись удалена.'));
+      if (selectedEvent?.id === event.id) await loadRsvps(selectedEvent);
+    } catch (error) {
+      button.disabled = false;
+      showNotice(error.message || t('Жауапты жою мүмкін болмады.', 'Не удалось удалить запись.'), true);
+    }
   }
 
   function clearMediaUrls() {

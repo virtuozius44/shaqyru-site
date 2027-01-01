@@ -188,7 +188,8 @@ async function checkEventAccess() {
   try {
     const { data, error } = await cloudClient.from('events').select('id').eq('id', activeEventId)
       .eq('published', true).gt('expires_at', new Date().toISOString()).maybeSingle();
-    if (error || data) return;
+    if (error) return;
+    if (data) { await refreshGuestbook(); return; }
     audioNode.pause(); audioNode.removeAttribute('src');
     mediaUrls.forEach((url) => URL.revokeObjectURL(url)); mediaUrls.length = 0;
     document.getElementById('sound-toggle').hidden = true;
