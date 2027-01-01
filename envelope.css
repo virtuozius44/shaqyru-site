@@ -1,0 +1,69 @@
+.envelope-active { overflow: hidden; }
+.envelope-intro {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  background: #211011; overflow: hidden;
+}
+.envelope-intro::backdrop { background: #211011; }
+.envelope-intro:focus { outline: none; }
+.envelope-stage {
+  position: relative; width: min(100%, 56.25vh); width: min(100%, 56.25dvh);
+  height: 100%; margin: auto; overflow: hidden; isolation: isolate;
+  background: transparent;
+}
+.envelope-leaf {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image: var(--custom-envelope, url("envelope-art.png"));
+  background-size: 100% 100%; background-position: center;
+  will-change: transform;
+}
+.envelope-left { clip-path: inset(0 49.9% 0 0); }
+.envelope-right { clip-path: inset(0 0 0 49.9%); }
+.envelope-seal {
+  position: absolute; width: 34%; height: auto; left: 50%; top: 50%;
+  transform: translate(-50%, -50%); pointer-events: none;
+}
+.custom-envelope .envelope-seal { display: none; }
+.envelope-open {
+  position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
+  background: transparent; cursor: pointer; color: #f9e4bb;
+  display: flex; align-items: flex-end; justify-content: center;
+  padding: 0 12px max(5%, env(safe-area-inset-bottom));
+}
+.envelope-open span {
+  font: 500 15px/1.3 'DM Sans', sans-serif; letter-spacing: .02em;
+  background: #291719dc; border: 1px solid #b8915d; border-radius: 30px;
+  padding: 10px 18px;
+}
+.envelope-open:focus-visible { outline: 3px solid #e6bc76; outline-offset: -5px; }
+.is-opening .envelope-left { animation: envelope-left 1.55s ease-in-out forwards; }
+.envelope-intro.is-opening, .envelope-intro.is-opening::backdrop {
+  animation: envelope-background 1.55s ease-in-out forwards;
+}
+@keyframes envelope-background {
+  0%, 15% { background-color: #211011; }
+  75%, 100% { background-color: transparent; }
+}
+.is-opening .envelope-right { animation: envelope-right 1.55s ease-in-out forwards; }
+.is-opening .envelope-seal { animation: envelope-seal 1.55s ease-in-out forwards; }
+.is-opening .envelope-open { opacity: 0; pointer-events: none; }
+@keyframes envelope-left {
+  0% { transform: translateX(0); }
+  45% { transform: translateX(-34%); }
+  58% { transform: translateX(-34%); }
+  100% { transform: translateX(-101%); }
+}
+@keyframes envelope-right {
+  0% { transform: translateX(0); }
+  45% { transform: translateX(34%); }
+  58% { transform: translateX(34%); }
+  100% { transform: translateX(101%); }
+}
+@keyframes envelope-seal {
+  0% { transform: translate(-50%, -50%); opacity: 1; }
+  45%, 58% { transform: translate(calc(-50% - 100%), -50%); opacity: 1; }
+  100% { transform: translate(calc(-50% - 300%), -50%); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .envelope-intro * { animation: none !important; }
+}

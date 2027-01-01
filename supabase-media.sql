@@ -10,7 +10,7 @@ on conflict (id) do update set public = false,
 create table if not exists public.event_assets (
   id uuid primary key default gen_random_uuid(),
   event_id uuid not null references public.events(id) on delete cascade,
-  slot text not null check (slot in ('cover', 'background', 'gallery', 'decor', 'music')),
+  slot text not null check (slot in ('cover', 'envelope', 'background', 'gallery', 'decor', 'music')),
   object_path text not null unique check (split_part(object_path, '/', 1) = event_id::text),
   file_name text not null check (char_length(file_name) between 1 and 160),
   created_at timestamptz not null default now()

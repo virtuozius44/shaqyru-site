@@ -28,6 +28,7 @@
             <label>Мейрамхана<input name="venue" required maxlength="100"></label><label>Мекенжай<input name="address" required maxlength="160"></label><label>Той иелері<input name="hosts" maxlength="100"></label>
             <div class="form-columns"><label>Үлгі<select name="template"><option value="rose">Нәзік гүл</option><option value="sage">Жасыл бақ</option><option value="blue">Кешкі сән</option></select></label><label>Сілтеме мерзімі<input name="expires_at" type="date" required></label></div>
             <label class="checkbox-label"><input name="published" type="checkbox"> Жарияланған, қонақтарға ашық</label>
+            <label class="checkbox-label"><input name="envelope_intro" type="checkbox"> Конверттің ашылу анимациясын қосу / Включить открытие конверта</label>
             <div class="editor-actions"><button class="button button-dark" type="submit">Сақтау <span>→</span></button><button id="cancel-edit" class="button button-outline" type="button">Тазарту</button></div>
             <p id="event-status" class="form-status" role="status"></p>
           </form>
@@ -38,7 +39,7 @@
         <p id="media-help" class="media-help">Фото мен музыка қосу үшін тізімнен шақыруды таңдаңыз.</p>
         <div id="media-controls" hidden>
           <form id="media-form" class="admin-form media-form">
-            <label>Бөлім<select name="slot"><option value="cover">Бастапқы экран</option><option value="background">Фон</option><option value="gallery">Галерея</option><option value="decor">Декор</option><option value="music">Фондық музыка</option></select></label>
+            <label>Бөлім<select name="slot"><option value="cover">Бастапқы экран</option><option value="envelope">Конверт / Обложка конверта</option><option value="background">Фон</option><option value="gallery">Галерея</option><option value="decor">Декор</option><option value="music">Фондық музыка</option></select></label>
             <label>Файл<input name="file" type="file" accept="image/jpeg,image/png,image/webp" required></label>
             <button class="button button-dark" type="submit">Жүктеу</button>
           </form>
@@ -51,6 +52,6 @@
   </main>
   <footer class="admin-footer"><a class="wordmark" href="index.html">SHAQYRU</a><span>Әкімшілік бөлім</span></footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script src="supabase-config.js"></script><script src="admin.js?v=3"></script><script src="language.js?v=3"></script>
+  <script src="supabase-config.js"></script><script src="admin.js?v=4"></script><script src="language.js?v=3"></script>
 </body>
 </html>

@@ -124,7 +124,7 @@ async function loadCloudEvent() {
   let data;
   try {
     cloudClient = window.supabase.createClient(config.url, config.publishableKey);
-    const result = await cloudClient.from('events').select('id,slug,first_name,second_name,event_date,event_time,venue,address,hosts,template').eq('slug', slug).eq('published', true).gt('expires_at', new Date().toISOString()).maybeSingle();
+    const result = await cloudClient.from('events').select('*').eq('slug', slug).eq('published', true).gt('expires_at', new Date().toISOString()).maybeSingle();
     if (result.error || !result.data) { showLoadError(); return; }
     data = result.data;
   } catch {
@@ -134,6 +134,10 @@ async function loadCloudEvent() {
   eventTime = String(data.event_time).slice(0, 5); venue = data.venue; address = data.address; hosts = data.hosts || '';
   document.body.dataset.template = data.template || 'rose'; refreshEventDetails(); tick();
   document.querySelector('.wishes-section').classList.add('cloud-invitation');
+  if (data.envelope_intro) {
+    await loadEnvelopeArt(data.id);
+    setupEnvelope();
+  }
   document.documentElement.classList.remove('loading-event');
   loadEventMedia(data.id);
   setInterval(checkEventAccess, 60000);
@@ -147,7 +151,7 @@ async function loadEventMedia(eventId) {
     const music = data.find((asset) => asset.slot === 'music');
     if (music) prepareMusic(music.object_path);
     for (const asset of data) {
-      if (asset.slot === 'music') continue;
+      if (asset.slot === 'music' || asset.slot === 'envelope') continue;
       const { data: blob } = await cloudClient.storage.from('invitation-media').download(asset.object_path);
       if (!blob || remoteEventMissing) continue;
       const url = URL.createObjectURL(blob); mediaUrls.push(url);
@@ -164,6 +168,19 @@ async function loadEventMedia(eventId) {
       }
     }
   } catch { /* Media is optional. The invitation remains available. */ }
+}
+
+async function loadEnvelopeArt(eventId) {
+  try {
+    const { data } = await cloudClient.from('event_assets').select('object_path')
+      .eq('event_id', eventId).eq('slot', 'envelope').maybeSingle();
+    if (!data) return;
+    const { data: blob } = await cloudClient.storage.from('invitation-media').download(data.object_path);
+    if (!blob) return;
+    const url = URL.createObjectURL(blob); mediaUrls.push(url);
+    document.documentElement.style.setProperty('--custom-envelope', `url("${url}")`);
+    document.documentElement.classList.add('custom-envelope');
+  } catch { /* Use the bundled envelope artwork. */ }
 }
 
 async function prepareMusic(path) {
@@ -199,6 +216,7 @@ async function checkEventAccess() {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkEventAccess(); });
 window.addEventListener('pagehide', () => { audioNode.pause(); });
 loadCloudEvent();
+if (!params.has('event') && params.get('intro') === '1') setupEnvelope();
 
 document.addEventListener('shaqyru:language', () => {
   if (remoteEventMissing) showLoadError();

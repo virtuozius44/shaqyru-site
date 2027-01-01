@@ -26,6 +26,7 @@ create table if not exists public.events (
   address text not null check (char_length(address) between 1 and 160),
   hosts text not null default '',
   template text not null default 'rose',
+  envelope_intro boolean not null default false,
   expires_at timestamptz not null,
   published boolean not null default false,
   created_at timestamptz not null default now()
