@@ -194,9 +194,12 @@ async function prepareMusic(path) {
 }
 
 async function tryPlayMusic() {
-  if (!soundRequested || soundStarting || !audioNode.getAttribute('src') || remoteEventMissing || !audioNode.paused) return;
+  if (document.hidden || !soundRequested || soundStarting || !audioNode.getAttribute('src') || remoteEventMissing || !audioNode.paused) return;
   soundStarting = true;
-  try { await audioNode.play(); } catch { /* Browsers may require a user gesture. */ }
+  try {
+    await audioNode.play();
+    if (document.hidden || !soundRequested || remoteEventMissing) audioNode.pause();
+  } catch { /* Browsers may require a user gesture. */ }
   finally { soundStarting = false; updateSoundButton(); }
 }
 
@@ -213,8 +216,18 @@ async function checkEventAccess() {
     document.documentElement.classList.add('loading-event'); showLoadError();
   } catch { /* Retry when the connection returns. */ }
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) checkEventAccess(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    audioNode.pause();
+    return;
+  }
+  checkEventAccess();
+  if (soundRequested) tryPlayMusic();
+});
 window.addEventListener('pagehide', () => { audioNode.pause(); });
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted && soundRequested) tryPlayMusic();
+});
 loadCloudEvent();
 if (!params.has('event') && params.get('intro') === '1') setupEnvelope();
 
