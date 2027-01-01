@@ -13,18 +13,34 @@
     .loading-event main { display: none; }
     #event-load-status { display: none; }
     .loading-event #event-load-status { display: block; padding: 12vh 24px; text-align: center; }
+    #sound-toggle {
+      -webkit-appearance: none; appearance: none; box-sizing: border-box;
+      position: fixed; z-index: 100; left: 18px; bottom: 20px;
+      left: calc(16px + env(safe-area-inset-left, 0px));
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      display: flex; align-items: center; justify-content: center;
+      width: 52px; height: 52px; min-width: 52px; min-height: 52px; padding: 0;
+      border: 1px solid #b9c0b5; border-radius: 50%; background: #f7f4ed;
+      color: #253c32; box-shadow: 0 3px 14px #253c3220; cursor: pointer;
+    }
+    #sound-toggle svg { display: block; width: 23px; height: 23px; flex: none; }
+    #sound-toggle[aria-pressed="false"] .sound-on,
+    #sound-toggle[aria-pressed="true"] .sound-off,
+    #sound-toggle[hidden], .loading-event #sound-toggle { display: none !important; }
+    #sound-toggle[aria-pressed="true"] { background: #253c32; color: white; }
+    #sound-toggle:focus-visible { outline: 2px solid #bd654b; outline-offset: 3px; }
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bad+Script&family=Forum&family=DM+Sans:wght@400;500;600;700&display=swap&subset=cyrillic,cyrillic-ext,latin" rel="stylesheet">
   <link rel="stylesheet" href="invitation.css">
-  <link rel="stylesheet" href="invite-media.css">
+  <link rel="stylesheet" href="invite-media.css?v=2">
 </head>
 <body>
   <header class="invite-top"><a href="index.html" class="wordmark">SHAQYRU</a></header>
   <button class="sound-toggle" id="sound-toggle" type="button" aria-label="Әуен қосу" aria-pressed="false" hidden>
-    <svg class="sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l10-2v13M9 9l10-2"/><ellipse cx="6.5" cy="18.5" rx="2.5" ry="2"/><ellipse cx="16.5" cy="16.5" rx="2.5" ry="2"/></svg>
-    <svg class="sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l10-2v10M9 9l10-2M3 3l18 18"/><ellipse cx="6.5" cy="18.5" rx="2.5" ry="2"/><path d="M14 17c0 1.1 1.1 2 2.5 2 1 0 1.8-.4 2.2-1"/></svg>
+    <svg class="sound-on" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l10-2v13M9 9l10-2"/><ellipse cx="6.5" cy="18.5" rx="2.5" ry="2"/><ellipse cx="16.5" cy="16.5" rx="2.5" ry="2"/></svg>
+    <svg class="sound-off" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l10-2v10M9 9l10-2M3 3l18 18"/><ellipse cx="6.5" cy="18.5" rx="2.5" ry="2"/><path d="M14 17c0 1.1 1.1 2 2.5 2 1 0 1.8-.4 2.2-1"/></svg>
   </button>
   <audio id="event-audio" loop preload="auto"></audio>
   <p id="event-load-status" role="status">Шақыру жүктелуде...</p>
@@ -83,7 +99,7 @@
 
   <dialog id="wish-dialog" class="dialog"><form id="wish-form" method="dialog"><button class="dialog-close" type="button" aria-label="Жабу" data-close>×</button><p class="eyebrow">ЖЫЛЫ СӨЗ ҚАЛДЫРЫҢЫЗ</p><h2>Тілек <em>жолдау</em></h2><label>Есіміңіз<input name="name" required maxlength="80" placeholder="Аты-жөніңіз"></label><label>Ізгі тілегіңіз<textarea name="message" required maxlength="500" rows="4" placeholder="Жас жұбайларға тілегіңіз..."></textarea></label><button class="button button-dark" type="submit">Тілекті сақтау <span>→</span></button><p class="form-status" id="wish-status" role="status"></p></form></dialog>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script src="supabase-config.js"></script><script src="invite.js"></script>
+  <script src="supabase-config.js"></script><script src="invite.js?v=2"></script>
   <script src="language.js"></script>
 </body>
 </html>
