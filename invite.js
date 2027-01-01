@@ -34,7 +34,9 @@ function renderCalendar() {
 
 function refreshEventDetails() {
   setText('partner-one', first); setText('partner-two', second);
-  setText('cover-date', new Intl.DateTimeFormat(locale(), { day: '2-digit', month: '2-digit', year: 'numeric' }).format(safeDate).split('.').map((part) => part.trim()).join(' · '));
+  const day = String(safeDate.getDate()).padStart(2, '0');
+  const month = String(safeDate.getMonth() + 1).padStart(2, '0');
+  setText('cover-date', `${day}-${month}-${safeDate.getFullYear()}`);
   const kazakhMonths = ['қаңтар', 'ақпан', 'наурыз', 'сәуір', 'мамыр', 'маусым', 'шілде', 'тамыз', 'қыркүйек', 'қазан', 'қараша', 'желтоқсан'];
   const russianDate = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).format(safeDate);
   const kazakhDate = `${safeDate.getDate()} ${kazakhMonths[safeDate.getMonth()]} ${safeDate.getFullYear()}`;
