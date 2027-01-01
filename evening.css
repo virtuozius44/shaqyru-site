@@ -1,0 +1,46 @@
+/* Evening style — burgundy, dusty rose and warm ivory. */
+body[data-template="blue"] {
+  --ink: #472334;
+  --muted: #715563;
+  --paper: #f5e7db;
+  --cream: #e9d1d3;
+  --orange: #8b4261;
+  --line: #d3b4bf;
+  --evening-burgundy: #542338;
+  --evening-deep: #351523;
+  --evening-rose: #bb8fa5;
+  --evening-light: #f8e9d9;
+}
+body[data-template="blue"] .invite-top {
+  background: var(--evening-deep);
+  color: var(--evening-light);
+  border-color: #ffffff24;
+}
+body[data-template="blue"] .cover {
+  color: var(--evening-light);
+  background: radial-gradient(ellipse at 50% 38%, #78384f 0%, var(--evening-burgundy) 52%, var(--evening-deep) 100%);
+}
+body[data-template="blue"] .cover .eyebrow,
+body[data-template="blue"] .cover .scroll-cue { color: #e4c6cf; }
+body[data-template="blue"] .cover h1 i,
+body[data-template="blue"] .cover .scroll-cue span { color: #e6b8c9; }
+body[data-template="blue"] .cover:before,
+body[data-template="blue"] .cover:after { border-color: #dfafc34d; }
+body[data-template="blue"] .cover-flower { color: #e0acc177; }
+body[data-template="blue"] .cover-photo { opacity: .2; mix-blend-mode: luminosity; }
+body[data-template="blue"] .eyebrow { color: #79576a; }
+body[data-template="blue"] .cover .eyebrow { color: #e4c6cf; }
+body[data-template="blue"] .rsvp-section { background: #e9d1d3; }
+body[data-template="blue"] .closing h2 em { color: #e3b6c6; }
+body[data-template="blue"] .closing .eyebrow { color: #e4c6cf; }
+body[data-template="blue"].has-event-background .intro,
+body[data-template="blue"].has-event-background .schedule,
+body[data-template="blue"].has-event-background .event-gallery {
+  background-image: linear-gradient(#f5e7dbea, #f5e7dbea), var(--event-background);
+}
+body[data-template="blue"] .envelope-intro { --envelope-background: #351523; }
+body[data-template="blue"] .envelope-open span { background: #542338ed; border-color: #bb8fa5; color: #f8e9d9; }
+body[data-template="blue"] #sound-toggle { border-color: #bb8fa5; }
+.preview-blue { background: #d6b7c5; }
+.preview-blue .mini-invite { background: #542338; color: #f8e9d9; border-color: #d6aaba; outline-color: #d6aaba; }
+.preview-blue .mini-invite i { color: #e5b8ca; }

@@ -2,9 +2,9 @@
 .envelope-intro {
   position: fixed; inset: 0; width: 100%; height: 100%;
   max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
-  background: #211011; overflow: hidden;
+  background: var(--envelope-background, #211011); overflow: hidden;
 }
-.envelope-intro::backdrop { background: #211011; }
+.envelope-intro::backdrop { background: var(--envelope-background, #211011); }
 .envelope-intro:focus { outline: none; }
 .envelope-stage {
   position: relative; width: min(100%, 56.25vh); width: min(100%, 56.25dvh);
@@ -41,7 +41,7 @@
   animation: envelope-background 1.55s ease-in-out forwards;
 }
 @keyframes envelope-background {
-  0%, 15% { background-color: #211011; }
+  0%, 15% { background-color: var(--envelope-background, #211011); }
   75%, 100% { background-color: transparent; }
 }
 .is-opening .envelope-right { animation: envelope-right 1.55s ease-in-out forwards; }
