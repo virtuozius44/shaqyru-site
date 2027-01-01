@@ -41,6 +41,18 @@ body[data-template="blue"].has-event-background .event-gallery {
 body[data-template="blue"] .envelope-intro { --envelope-background: #351523; }
 body[data-template="blue"] .envelope-open span { background: #542338ed; border-color: #bb8fa5; color: #f8e9d9; }
 body[data-template="blue"] #sound-toggle { border-color: #bb8fa5; }
+body[data-template="blue"] .invite-top .language-toggle,
+body[data-template="blue"] .invite-top .language-toggle:hover,
+body[data-template="blue"] .invite-top .language-toggle:active,
+body[data-template="blue"] .invite-top .language-toggle:focus-visible {
+  background: transparent;
+  color: #f8e9d9;
+  border-color: #e4c6cf;
+}
+body[data-template="blue"] .invite-top .language-toggle:focus-visible {
+  outline: 2px solid #e4c6cf;
+  outline-offset: 3px;
+}
 .preview-blue { background: #d6b7c5; }
 .preview-blue .mini-invite { background: #542338; color: #f8e9d9; border-color: #d6aaba; outline-color: #d6aaba; }
 .preview-blue .mini-invite i { color: #e5b8ca; }
