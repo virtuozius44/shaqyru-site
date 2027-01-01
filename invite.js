@@ -9,6 +9,8 @@ if (Number.isNaN(safeDate.getTime())) safeDate = new Date('2027-04-18T00:00:00')
 let eventTime = get('time', '18:00'), venue = get('venue', 'SAMIR 2 мейрамханасы');
 let address = get('address', 'Алматы қаласы, Ақжар ықшам ауданы'), hosts = get('hosts', 'Нұрбике & отбасы');
 let activeEventId = null, remoteEventMissing = false, cloudClient = null;
+const mediaUrls = [];
+const audioNode = document.getElementById('event-audio');
 const calendarNode = document.getElementById('calendar');
 const rsvpForm = document.getElementById('rsvp-form');
 
@@ -102,24 +104,85 @@ async function refreshGuestbook() {
   if (!error) renderGuestbook(data || []);
 }
 
+function showLoadError() {
+  remoteEventMissing = true;
+  setText('event-load-status', currentLanguage() === 'ru'
+    ? 'Не удалось открыть приглашение. Проверьте ссылку и попробуйте ещё раз.'
+    : 'Шақыруды ашу мүмкін болмады. Сілтемені тексеріп, қайта көріңіз.');
+}
+
 async function loadCloudEvent() {
   const slug = params.get('event'), config = window.SHAQYRU_SUPABASE;
-  if (!slug || !config?.url || !config?.publishableKey || !window.supabase?.createClient) return;
-  cloudClient = window.supabase.createClient(config.url, config.publishableKey);
-  const { data, error } = await cloudClient.from('events').select('id,slug,first_name,second_name,event_date,event_time,venue,address,hosts,template').eq('slug', slug).maybeSingle();
-  if (error || !data) {
-    remoteEventMissing = true; rsvpForm.querySelectorAll('input,textarea,button').forEach((element) => { element.disabled = true; });
-    setText('rsvp-status', currentLanguage() === 'ru' ? 'Ссылка приглашения недействительна или её срок истёк.' : 'Шақыру сілтемесі жарамсыз немесе мерзімі аяқталған.'); return;
+  if (!params.has('event')) return;
+  if (!slug || !config?.url || !config?.publishableKey || !window.supabase?.createClient) {
+    showLoadError(); return;
+  }
+  let data;
+  try {
+    cloudClient = window.supabase.createClient(config.url, config.publishableKey);
+    const result = await cloudClient.from('events').select('id,slug,first_name,second_name,event_date,event_time,venue,address,hosts,template').eq('slug', slug).eq('published', true).gt('expires_at', new Date().toISOString()).maybeSingle();
+    if (result.error || !result.data) { showLoadError(); return; }
+    data = result.data;
+  } catch {
+    showLoadError(); return;
   }
   activeEventId = data.id; first = data.first_name; second = data.second_name; safeDate = new Date(`${data.event_date}T00:00:00`);
   eventTime = String(data.event_time).slice(0, 5); venue = data.venue; address = data.address; hosts = data.hosts || '';
   document.body.dataset.template = data.template || 'rose'; refreshEventDetails(); tick();
   document.querySelector('.wishes-section').classList.add('cloud-invitation');
+  document.documentElement.classList.remove('loading-event');
+  loadEventMedia(data.id);
+  setInterval(checkEventAccess, 60000);
   await refreshGuestbook();
 }
+
+async function loadEventMedia(eventId) {
+  try {
+    const { data, error } = await cloudClient.from('event_assets').select('slot,object_path,file_name').eq('event_id', eventId).order('created_at');
+    if (error || !data) return;
+    for (const asset of data) {
+      if (asset.slot === 'music') {
+        const button = document.getElementById('sound-toggle');
+        button.hidden = false; button.dataset.path = asset.object_path; continue;
+      }
+      const { data: blob } = await cloudClient.storage.from('invitation-media').download(asset.object_path);
+      if (!blob || remoteEventMissing) continue;
+      const url = URL.createObjectURL(blob); mediaUrls.push(url);
+      if (asset.slot === 'cover' || asset.slot === 'decor') {
+        const image = document.getElementById(asset.slot === 'cover' ? 'cover-photo' : 'event-decor');
+        image.src = url; image.hidden = false;
+      } else if (asset.slot === 'background') {
+        document.body.style.setProperty('--event-background', `url("${url}")`);
+        document.body.classList.add('has-event-background');
+      } else if (asset.slot === 'gallery') {
+        const image = document.createElement('img'); image.src = url; image.alt = asset.file_name; image.loading = 'lazy';
+        document.getElementById('gallery-images').append(image);
+        document.getElementById('event-gallery').hidden = false;
+      }
+    }
+  } catch { /* Media is optional. The invitation remains available. */ }
+}
+
+async function checkEventAccess() {
+  if (!cloudClient || !activeEventId || remoteEventMissing || document.hidden) return;
+  try {
+    const { data, error } = await cloudClient.from('events').select('id').eq('id', activeEventId)
+      .eq('published', true).gt('expires_at', new Date().toISOString()).maybeSingle();
+    if (error || data) return;
+    audioNode.pause(); audioNode.removeAttribute('src');
+    mediaUrls.forEach((url) => URL.revokeObjectURL(url)); mediaUrls.length = 0;
+    document.getElementById('sound-toggle').hidden = true;
+    document.documentElement.classList.add('loading-event'); showLoadError();
+  } catch { /* Retry when the connection returns. */ }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkEventAccess(); });
+window.addEventListener('pagehide', () => { audioNode.pause(); });
 loadCloudEvent();
 
-document.addEventListener('shaqyru:language', () => { refreshEventDetails(); refreshGuestbook(); });
+document.addEventListener('shaqyru:language', () => {
+  if (remoteEventMissing) showLoadError();
+  refreshEventDetails(); refreshGuestbook();
+});
 rsvpForm.addEventListener('submit', async (event) => {
   event.preventDefault(); const form = event.currentTarget, data = new FormData(form);
   if (remoteEventMissing) return;
@@ -147,7 +210,26 @@ document.getElementById('wish-form').addEventListener('submit', async (event) =>
   saved.wishes = [...(saved.wishes || []), { name: data.get('name'), message: data.get('message') }]; localStorage.setItem(storageKey, JSON.stringify(saved));
   renderWishes(); setText('wish-status', currentLanguage() === 'ru' ? 'Пожелание сохранено!' : 'Тілегіңіз сақталды!'); event.currentTarget.reset(); setTimeout(() => dialog.close(), 700);
 });
-document.getElementById('sound-toggle').addEventListener('click', (event) => {
-  const button = event.currentTarget, isOn = button.getAttribute('aria-pressed') === 'true'; button.setAttribute('aria-pressed', String(!isOn));
-  button.querySelector('span').textContent = currentLanguage() === 'ru' ? (isOn ? 'Включить музыку' : 'Выключить музыку') : (isOn ? 'Әуен қосу' : 'Әуен өшіру');
+document.getElementById('sound-toggle').addEventListener('click', async (event) => {
+  const button = event.currentTarget;
+  if (!button.dataset.path || remoteEventMissing) return;
+  if (!audioNode.paused) { audioNode.pause(); return; }
+  button.disabled = true;
+  try {
+    if (!audioNode.src) {
+      const { data: blob, error } = await cloudClient.storage.from('invitation-media').download(button.dataset.path);
+      if (error || !blob || remoteEventMissing) return;
+      const url = URL.createObjectURL(blob); mediaUrls.push(url); audioNode.src = url;
+    }
+    await audioNode.play();
+  } catch { /* Playback may be blocked by the browser. */ }
+  finally { button.disabled = false; }
 });
+function updateSoundButton() {
+  const button = document.getElementById('sound-toggle'), playing = !audioNode.paused;
+  button.setAttribute('aria-pressed', String(playing));
+  button.querySelector('span').textContent = currentLanguage() === 'ru'
+    ? (playing ? 'Выключить музыку' : 'Включить музыку') : (playing ? 'Әуен өшіру' : 'Әуен қосу');
+}
+audioNode.addEventListener('play', updateSoundButton);
+audioNode.addEventListener('pause', updateSoundButton);

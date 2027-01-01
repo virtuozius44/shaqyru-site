@@ -6,15 +6,27 @@
   <meta name="theme-color" content="#f7f4ed">
   <meta name="description" content="Қуанышымызға ортақ болыңыз — тойға шақыру">
   <title>Тойға шақыру — SHAQYRU</title>
+  <script>
+    if (new URLSearchParams(location.search).has('event')) document.documentElement.classList.add('loading-event');
+  </script>
+  <style>
+    .loading-event main { display: none; }
+    #event-load-status { display: none; }
+    .loading-event #event-load-status { display: block; padding: 12vh 24px; text-align: center; }
+  </style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bad+Script&family=Forum&family=DM+Sans:wght@400;500;600;700&display=swap&subset=cyrillic,cyrillic-ext,latin" rel="stylesheet">
   <link rel="stylesheet" href="invitation.css">
+  <link rel="stylesheet" href="invite-media.css">
 </head>
 <body>
-  <header class="invite-top"><a href="index.html" class="wordmark">SHAQYRU</a><button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false">♫ <span>Әуен қосу</span></button></header>
+  <header class="invite-top"><a href="index.html" class="wordmark">SHAQYRU</a><button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false" hidden>♫ <span>Әуен қосу</span></button></header>
+  <audio id="event-audio" loop preload="none"></audio>
+  <p id="event-load-status" role="status">Шақыру жүктелуде...</p>
   <main>
     <section class="cover" id="top">
+      <img class="cover-photo" id="cover-photo" alt="" hidden>
       <div class="cover-flower" aria-hidden="true">❀</div>
       <p class="eyebrow">ҚУАНЫШЫМЫЗҒА ОРТАҚ БОЛЫҢЫЗ</p>
       <h1><span id="partner-one">Абзал</span><i>&</i><span id="partner-two">Аружан</span></h1>
@@ -26,6 +38,7 @@
       <p class="eyebrow">АРДАҚТЫ ҚОНАҚТАР!</p>
       <h2>Сіздерді қуанышымызға<br><em>шақырамыз.</em></h2>
       <p class="body-copy">Құрметті ағайын-туыс, бауырлар, құда-жекжат, нағашы-жиен, дос-жарандар және әріптестер! Сіздерді балаларымыздың үйлену тойына арналған салтанатты ақ дастарханымыздың қадірлі қонағы болуға шақырамыз.</p>
+      <img class="event-decor" id="event-decor" alt="" hidden>
 
     </section>
 
@@ -53,6 +66,8 @@
       <p class="eyebrow">ЖАУАБЫҢЫЗДЫ КҮТЕМІЗ</p><h2>Тойға қатысуыңызды<br><em>растаңыз.</em></h2>
       <form id="rsvp-form" class="form-card"><label>Есіміңіз<input name="guest" required maxlength="80" placeholder="Аты-жөніңіз"></label><fieldset><legend>Қатысу нұсқасын таңдаңыз</legend><label class="choice"><input type="radio" name="attendance" value="yes" required><span>Қатысамын</span></label><label class="choice"><input type="radio" name="attendance" value="with_partner"><span>Жұбайыммен бірге қатысамын</span></label><label class="choice"><input type="radio" name="attendance" value="no"><span>Қатыса алмаймын</span></label></fieldset><label>Ізгі тілегіңіз<textarea name="wish" maxlength="500" rows="3" placeholder="Жас жұбайларға тілегіңіз..."></textarea></label><button class="button button-dark" type="submit">Жауапты сақтау <span>→</span></button><p class="form-status" id="rsvp-status" role="status"></p><details class="guest-list-panel"><summary>Қонақтардың жауаптары <span aria-hidden="true">＋</span></summary><div class="guest-list" id="guest-list" aria-live="polite"></div></details></form>
     </section>
+
+    <section class="paper-section event-gallery" id="event-gallery" hidden><h2>Фотогалерея</h2><div id="gallery-images" class="gallery-images"></div></section>
 
     <section class="paper-section wishes-section" id="wishes">
       <p class="eyebrow">ЖЫЛЫ ТІЛЕГІҢІЗГЕ РАҚМЕТ</p><h2>Тойға ізгі <em>тілектер</em></h2><details class="wishes-panel"><summary>Қонақтардың тілектері <span aria-hidden="true">＋</span></summary><div class="wishes" id="wishes-list" aria-live="polite"><blockquote>Бақытты болыңдар!<cite>Жақындарыңыз</cite></blockquote></div></details><button class="button button-outline" id="wish-open" type="button">Тілек қалдыру <span>＋</span></button>
