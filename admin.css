@@ -21,3 +21,4 @@
 @media(max-width:650px){.media-form{grid-template-columns:1fr}.media-item{flex-wrap:wrap}}
 
 .events-list{max-height:min(70vh,720px);overflow-y:auto;overscroll-behavior-y:contain;scrollbar-gutter:stable;padding-right:4px;align-content:start}
+.events-list .event-item.selected{outline:none;box-shadow:inset 0 0 0 1px var(--orange)}
