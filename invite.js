@@ -11,6 +11,8 @@ let address = get('address', 'Алматы қаласы, Ақжар ықшам �
 let activeEventId = null, remoteEventMissing = false, cloudClient = null;
 const mediaUrls = [];
 const audioNode = document.getElementById('event-audio');
+const soundButton = document.getElementById('sound-toggle');
+let soundRequested = true, soundStarting = false;
 const calendarNode = document.getElementById('calendar');
 const rsvpForm = document.getElementById('rsvp-form');
 
@@ -140,11 +142,10 @@ async function loadEventMedia(eventId) {
   try {
     const { data, error } = await cloudClient.from('event_assets').select('slot,object_path,file_name').eq('event_id', eventId).order('created_at');
     if (error || !data) return;
+    const music = data.find((asset) => asset.slot === 'music');
+    if (music) prepareMusic(music.object_path);
     for (const asset of data) {
-      if (asset.slot === 'music') {
-        const button = document.getElementById('sound-toggle');
-        button.hidden = false; button.dataset.path = asset.object_path; continue;
-      }
+      if (asset.slot === 'music') continue;
       const { data: blob } = await cloudClient.storage.from('invitation-media').download(asset.object_path);
       if (!blob || remoteEventMissing) continue;
       const url = URL.createObjectURL(blob); mediaUrls.push(url);
@@ -161,6 +162,23 @@ async function loadEventMedia(eventId) {
       }
     }
   } catch { /* Media is optional. The invitation remains available. */ }
+}
+
+async function prepareMusic(path) {
+  try {
+    const { data: blob, error } = await cloudClient.storage.from('invitation-media').download(path);
+    if (error || !blob || remoteEventMissing) return;
+    const url = URL.createObjectURL(blob); mediaUrls.push(url); audioNode.src = url;
+    soundButton.hidden = false; updateSoundButton();
+    await tryPlayMusic();
+  } catch { /* The button remains available if autoplay is blocked. */ }
+}
+
+async function tryPlayMusic() {
+  if (!soundRequested || soundStarting || !audioNode.getAttribute('src') || remoteEventMissing || !audioNode.paused) return;
+  soundStarting = true;
+  try { await audioNode.play(); } catch { /* Browsers may require a user gesture. */ }
+  finally { soundStarting = false; updateSoundButton(); }
 }
 
 async function checkEventAccess() {
@@ -181,7 +199,7 @@ loadCloudEvent();
 
 document.addEventListener('shaqyru:language', () => {
   if (remoteEventMissing) showLoadError();
-  refreshEventDetails(); refreshGuestbook();
+  refreshEventDetails(); refreshGuestbook(); updateSoundButton();
 });
 rsvpForm.addEventListener('submit', async (event) => {
   event.preventDefault(); const form = event.currentTarget, data = new FormData(form);
@@ -210,26 +228,25 @@ document.getElementById('wish-form').addEventListener('submit', async (event) =>
   saved.wishes = [...(saved.wishes || []), { name: data.get('name'), message: data.get('message') }]; localStorage.setItem(storageKey, JSON.stringify(saved));
   renderWishes(); setText('wish-status', currentLanguage() === 'ru' ? 'Пожелание сохранено!' : 'Тілегіңіз сақталды!'); event.currentTarget.reset(); setTimeout(() => dialog.close(), 700);
 });
-document.getElementById('sound-toggle').addEventListener('click', async (event) => {
-  const button = event.currentTarget;
-  if (!button.dataset.path || remoteEventMissing) return;
-  if (!audioNode.paused) { audioNode.pause(); return; }
-  button.disabled = true;
-  try {
-    if (!audioNode.src) {
-      const { data: blob, error } = await cloudClient.storage.from('invitation-media').download(button.dataset.path);
-      if (error || !blob || remoteEventMissing) return;
-      const url = URL.createObjectURL(blob); mediaUrls.push(url); audioNode.src = url;
-    }
-    await audioNode.play();
-  } catch { /* Playback may be blocked by the browser. */ }
-  finally { button.disabled = false; }
+soundButton.addEventListener('click', async () => {
+  if (remoteEventMissing) return;
+  if (!audioNode.paused) { soundRequested = false; audioNode.pause(); return; }
+  soundRequested = true; await tryPlayMusic();
 });
 function updateSoundButton() {
-  const button = document.getElementById('sound-toggle'), playing = !audioNode.paused;
-  button.setAttribute('aria-pressed', String(playing));
-  button.querySelector('span').textContent = currentLanguage() === 'ru'
+  const playing = !audioNode.paused;
+  const label = currentLanguage() === 'ru'
     ? (playing ? 'Выключить музыку' : 'Включить музыку') : (playing ? 'Әуен өшіру' : 'Әуен қосу');
+  soundButton.setAttribute('aria-pressed', String(playing));
+  soundButton.setAttribute('aria-label', label); soundButton.title = label;
 }
+// Retry after a gesture on browsers that block audible autoplay.
+function retryMusicOnGesture(event) {
+  if (event.target instanceof Element && event.target.closest('#sound-toggle')) return;
+  if (event.type === 'keydown' && (event.ctrlKey || event.metaKey || event.altKey)) return;
+  if (soundRequested && audioNode.paused) tryPlayMusic();
+}
+document.addEventListener('click', retryMusicOnGesture, true);
+document.addEventListener('keydown', retryMusicOnGesture, true);
 audioNode.addEventListener('play', updateSoundButton);
 audioNode.addEventListener('pause', updateSoundButton);
