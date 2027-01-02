@@ -27,6 +27,7 @@ create table if not exists public.events (
   hosts text not null default '',
   template text not null default 'rose',
   envelope_intro boolean not null default false,
+  envelope_style text not null default 'none' check (envelope_style in ('none', 'flower', 'classic', 'custom')),
   expires_at timestamptz not null,
   published boolean not null default false,
   created_at timestamptz not null default now()

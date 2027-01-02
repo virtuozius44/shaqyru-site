@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="black" stroke-width="2">
+  <circle cx="100" cy="100" r="94"/>
+  <circle cx="100" cy="100" r="86"/>
+  <circle cx="100" cy="100" r="29"/>
+  <circle cx="100" cy="100" r="22"/>
+  <defs>
+    <g id="rib">
+      <path d="M94 72 90 16M106 72 110 16"/>
+      <path d="m100 5 5 6-5 6-5-6z" fill="black" stroke="none"/>
+    </g>
+  </defs>
+  <use href="#rib"/>
+  <use href="#rib" transform="rotate(45 100 100)"/>
+  <use href="#rib" transform="rotate(90 100 100)"/>
+  <use href="#rib" transform="rotate(135 100 100)"/>
+  <use href="#rib" transform="rotate(180 100 100)"/>
+  <use href="#rib" transform="rotate(225 100 100)"/>
+  <use href="#rib" transform="rotate(270 100 100)"/>
+  <use href="#rib" transform="rotate(315 100 100)"/>
+  <path d="m100 82 18 18-18 18-18-18z"/>
+</svg>

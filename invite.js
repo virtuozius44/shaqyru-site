@@ -1,5 +1,5 @@
 const params = new URLSearchParams(location.search);
-if (!params.has('event')) document.body.dataset.template = ['rose', 'sage', 'blue'].includes(params.get('template')) ? params.get('template') : 'rose';
+if (!params.has('event')) document.body.dataset.template = ['rose', 'sage', 'blue', 'shanyrak'].includes(params.get('template')) ? params.get('template') : 'rose';
 const get = (key, fallback) => (params.get(key) || fallback).trim();
 const setText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
 const currentLanguage = () => sessionStorage.getItem('shaqyru-language') || 'kk';
@@ -135,9 +135,10 @@ async function loadCloudEvent() {
   eventTime = String(data.event_time).slice(0, 5); venue = data.venue; address = data.address; hosts = data.hosts || '';
   document.body.dataset.template = data.template || 'rose'; refreshEventDetails(); tick();
   document.querySelector('.wishes-section').classList.add('cloud-invitation');
-  if (data.envelope_intro) {
-    await loadEnvelopeArt(data.id);
-    setupEnvelope();
+  const envelopeStyle = data.envelope_style || (data.envelope_intro ? 'auto' : 'none');
+  if (envelopeStyle !== 'none') {
+    if (envelopeStyle === 'custom' || envelopeStyle === 'auto') await loadEnvelopeArt(data.id);
+    setupEnvelope(envelopeStyle === 'auto' ? undefined : envelopeStyle);
   }
   document.documentElement.classList.remove('loading-event');
   loadEventMedia(data.id);
@@ -230,7 +231,11 @@ window.addEventListener('pageshow', (event) => {
   if (event.persisted && soundRequested) tryPlayMusic();
 });
 loadCloudEvent();
-if (!params.has('event') && params.get('intro') === '1') setupEnvelope();
+if (!params.has('event')) {
+  const style = params.get('envelope');
+  if (style === 'flower' || style === 'classic') setupEnvelope(style);
+  else if (params.get('intro') === '1' && style !== 'none') setupEnvelope();
+}
 
 document.addEventListener('shaqyru:language', () => {
   if (remoteEventMissing) showLoadError();

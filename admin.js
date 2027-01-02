@@ -10,6 +10,19 @@
   const showNotice = (message, error = false) => { const el = $('admin-notice'); el.textContent = message; el.hidden = false; el.classList.toggle('error', error); };
   const hidePanels = () => { setup.hidden = true; loginPanel.hidden = true; passwordPanel.hidden = true; denied.hidden = true; dashboard.hidden = true; };
   const escapeCsv = (value) => `"${String(value ?? '').replaceAll('"', '""')}"`;
+  function applyEventFilters() {
+    const query = $('event-search').value.trim().toLocaleLowerCase();
+    const filter = $('event-filter').value;
+    let visible = 0;
+    for (const item of $('events-list').querySelectorAll('.event-item')) {
+      const matches = item.dataset.search.includes(query) && (filter === 'all' || item.dataset.status === filter);
+      item.hidden = !matches;
+      if (matches) visible++;
+    }
+    $('event-count').textContent = t(`Көрсетілді: ${visible} / ${events.length}`, `Показано: ${visible} / ${events.length}`);
+  }
+  $('event-search').addEventListener('input', applyEventFilters);
+  $('event-filter').addEventListener('change', applyEventFilters);
 
   if (!config.url || !config.publishableKey || !window.supabase?.createClient) { hidePanels(); setup.hidden = false; return; }
   client = window.supabase.createClient(config.url, config.publishableKey);
@@ -49,6 +62,7 @@
       const empty = document.createElement('p'); empty.className = 'empty-cell'; empty.textContent = t('Әзірге шақыру жоқ.', 'Пока приглашений нет.'); $('events-list').append(empty);
     }
     events.forEach(renderEvent);
+    applyEventFilters();
     if (selectedEvent) {
       selectedEvent = events.find((event) => event.id === selectedEvent.id) || null;
       if (selectedEvent) await loadRsvps(selectedEvent);
@@ -57,10 +71,12 @@
 
   function renderEvent(event) {
     const item = document.createElement('article'); item.className = `event-item${selectedEvent?.id === event.id ? ' selected' : ''}`;
+    item.dataset.search = [event.first_name, event.second_name, event.slug, event.venue].join(' ').toLocaleLowerCase();
+    item.dataset.status = new Date(event.expires_at).getTime() <= Date.now() ? 'expired' : event.published ? 'live' : 'draft';
     const pick = document.createElement('button'); pick.type = 'button'; pick.className = 'event-pick';
     const title = document.createElement('strong'); title.textContent = `${event.first_name} & ${event.second_name}`;
     const subtitle = document.createElement('small'); subtitle.textContent = `${event.event_date} · ${event.slug}`;
-    pick.append(title, subtitle); pick.addEventListener('click', () => loadRsvps(event));
+    pick.append(title, subtitle); pick.addEventListener('click', () => { loadRsvps(event); fillEditor(event); });
     const info = document.createElement('div');
     const status = document.createElement('label'); status.className = 'publish-switch';
     const expired = new Date(event.expires_at).getTime() <= Date.now();
@@ -78,6 +94,8 @@
         const { error } = await client.from('events').update({ published }).eq('id', event.id);
         if (error) throw error;
         event.published = published;
+        item.dataset.status = published ? 'live' : 'draft';
+        applyEventFilters();
         pill.textContent = published ? t('Қосулы', 'Включено') : t('Өшірулі', 'Выключено');
         pill.classList.toggle('off', !published);
         if ($('event-form').elements.id.value === event.id) $('event-form').elements.published.checked = published;
@@ -105,6 +123,7 @@
     const list = $('events-list');
     const scrollTop = list.scrollTop;
     selectedEvent = event; list.replaceChildren(); events.forEach(renderEvent);
+    applyEventFilters();
     list.scrollTop = scrollTop;
     $('rsvp-heading').textContent = `${event.first_name} & ${event.second_name}`;
     const { data, error } = await client.from('rsvps').select('id,guest_name,attendance,wish,created_at').eq('event_id', event.id).order('created_at', { ascending: false });
@@ -241,9 +260,11 @@
   function fillEditor(event) {
     const form = $('event-form'); form.elements.id.value = event?.id || '';
     for (const key of ['slug', 'first_name', 'second_name', 'event_date', 'event_time', 'venue', 'address', 'hosts', 'template']) form.elements[key].value = event?.[key] || '';
+    if (!event) form.elements.template.value = 'shanyrak';
     form.elements.expires_at.value = event?.expires_at?.slice(0, 10) || new Date(Date.now() + 180 * 86400000).toISOString().slice(0, 10);
     form.elements.published.checked = Boolean(event?.published);
-    form.elements.envelope_intro.checked = event ? Boolean(event.envelope_intro) : true;
+    form.elements.envelope_style.value = event?.envelope_style || (event?.envelope_intro ? (event.template === 'rose' ? 'flower' : 'classic') : 'none');
+    $('envelope-status').textContent = '';
     $('editor-eyebrow').textContent = event ? t('ШАҚЫРУДЫ ӨҢДЕУ', 'РЕДАКТИРОВАТЬ ПРИГЛАШЕНИЕ') : t('ЖАҢА ЖАЗБА', 'НОВОЕ ПРИГЛАШЕНИЕ');
     $('event-status').textContent = '';
     if (!event) form.elements.event_date.value = '';
@@ -297,12 +318,19 @@
     if (savingEvent) return;
     const form = event.currentTarget, data = new FormData(form), id = data.get('id');
     const payload = { slug: data.get('slug').trim().toLowerCase(), first_name: data.get('first_name').trim(), second_name: data.get('second_name').trim(), event_date: data.get('event_date'), event_time: data.get('event_time'), venue: data.get('venue').trim(), address: data.get('address').trim(), hosts: data.get('hosts').trim(), template: data.get('template'), expires_at: new Date(`${data.get('expires_at')}T23:59:59`).toISOString(), published: form.elements.published.checked };
-    payload.envelope_intro = form.elements.envelope_intro.checked;
+    payload.envelope_style = form.elements.envelope_style.value;
+    payload.envelope_intro = payload.envelope_style !== 'none';
     $('event-status').textContent = t('Сақталуда...', 'Сохраняем...');
     savingEvent = true;
     const submit = form.querySelector('[type="submit"]'); submit.disabled = true;
     let error;
     try {
+      if (payload.envelope_style === 'custom') {
+        if (!id) throw new Error(t('Алдымен шақыруды сақтаңыз және конверт суретін жүктеңіз.', 'Сначала сохраните приглашение и загрузите изображение конверта.'));
+        const { data: asset, error: assetError } = await client.from('event_assets').select('id').eq('event_id', id).eq('slot', 'envelope').maybeSingle();
+        if (assetError) throw assetError;
+        if (!asset) throw new Error(t('Алдымен конверт суретін жүктеңіз.', 'Сначала загрузите изображение конверта.'));
+      }
       const request = id ? client.from('events').update(payload).eq('id', id) : client.from('events').insert(payload);
       ({ error } = await request);
     } catch (failure) {
@@ -327,10 +355,46 @@
     const anchor = document.createElement('a'); anchor.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); anchor.download = `${selectedEvent.slug}-rsvp.csv`; anchor.click(); URL.revokeObjectURL(anchor.href);
   });
   $('new-event-button').addEventListener('click', () => fillEditor(null)); $('cancel-edit').addEventListener('click', () => fillEditor(null)); $('refresh-events').addEventListener('click', refreshEvents);
+  $('preview-event').addEventListener('click', () => {
+    const form = $('event-form'), values = new FormData(form);
+    const url = new URL('invite.html', location.href);
+    for (const [field, param] of Object.entries({ first_name: 'first', second_name: 'second', event_date: 'date', event_time: 'time', venue: 'venue', address: 'address', hosts: 'hosts', template: 'template' })) {
+      if (values.get(field)) url.searchParams.set(param, values.get(field));
+    }
+    url.searchParams.set('preview', '1');
+    if (['flower', 'classic'].includes(values.get('envelope_style'))) url.searchParams.set('envelope', values.get('envelope_style'));
+    window.open(url.href, '_blank', 'noopener');
+  });
+  $('save-envelope').addEventListener('click', async () => {
+    const form = $('event-form'), id = form.elements.id.value;
+    const status = $('envelope-status'), button = $('save-envelope');
+    if (!id) {
+      status.textContent = t('Алдымен шақыруды сақтаңыз.', 'Сначала сохраните приглашение.');
+      return;
+    }
+    const style = form.elements.envelope_style.value;
+    button.disabled = true;
+    status.textContent = t('Сақталуда...', 'Сохраняем...');
+    try {
+      if (style === 'custom') {
+        const { data, error } = await client.from('event_assets').select('id').eq('event_id', id).eq('slot', 'envelope').maybeSingle();
+        if (error) throw error;
+        if (!data) throw new Error(t('Алдымен конверт суретін жүктеңіз.', 'Сначала загрузите изображение конверта в раздел ресурсов.'));
+      }
+      const { error } = await client.from('events').update({ envelope_style: style, envelope_intro: style !== 'none' }).eq('id', id);
+      if (error) throw error;
+      const item = events.find((entry) => entry.id === id);
+      if (item) { item.envelope_style = style; item.envelope_intro = style !== 'none'; }
+      if (form.elements.id.value === id) status.textContent = t('Конверт сақталды.', 'Настройка конверта сохранена.');
+    } catch (error) {
+      if (form.elements.id.value === id) status.textContent = error.message || t('Сақтау мүмкін болмады.', 'Не удалось сохранить.');
+    } finally { button.disabled = false; }
+  });
   const logout = async () => { await client.auth.signOut(); location.reload(); };
   $('logout-button').addEventListener('click', logout); $('denied-logout').addEventListener('click', logout);
   document.addEventListener('shaqyru:language', () => {
     if (dashboard.hidden) return;
+    applyEventFilters();
     if (selectedEvent) loadRsvps(selectedEvent); else refreshEvents();
   });
   client.auth.onAuthStateChange((event, session) => {

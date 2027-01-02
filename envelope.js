@@ -1,4 +1,4 @@
-function setupEnvelope() {
+function setupEnvelope(style) {
   if (document.getElementById('envelope-intro')) return;
   const dialog = document.createElement('dialog');
   dialog.id = 'envelope-intro';
@@ -7,7 +7,7 @@ function setupEnvelope() {
   dialog.setAttribute('aria-label', 'SHAQYRU');
   const stage = document.createElement('div');
   stage.className = 'envelope-stage';
-  const flower = document.body.dataset.template === 'rose' && !document.documentElement.classList.contains('custom-envelope');
+  const flower = style === 'flower' || (!style && document.body.dataset.template === 'rose' && !document.documentElement.classList.contains('custom-envelope'));
   if (flower) {
     stage.classList.add('flower-envelope');
     stage.innerHTML = '<img class="flower-bottom" src="flower-envelope-bottom.webp" alt="" aria-hidden="true"><div class="flower-top" aria-hidden="true"><img src="flower-envelope-top.webp" alt=""><div class="flower-pendant"><img src="flower-envelope-pendant.webp" alt=""></div></div>';
